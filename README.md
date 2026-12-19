@@ -48,3 +48,14 @@ progress is localStorage-only.
 - Sharding & hot partitions; Raft leader-election visualizer
 - Accounts + synced progress via Amplify backend
 - More per-lesson predict-the-output checks
+
+## Story-book UI (2026-12-19)
+Physical book: hardcover cover page (click to open, 3D flip), printed
+contents page with dotted leaders, 45 parchment pages (chapter title
+page + one page per lesson), red bookmark ribbon, dictionary thumb-tabs,
+dog-ear page corners, arrow keys + swipe, page X of Y + badge progress.
+Picture-book text cut: visible words ~9,675 -> ~4,811 (-50%); depth
+behind 47 "📖 More" collapsibles (auto-open in Head Elf mode).
+19 new animated SVG diagrams lead lessons (flows, cycles, fan-outs,
+KV growth, batching seats, HNSW hops, quorum, partition, queue...),
+all inline, reduced-motion safe.

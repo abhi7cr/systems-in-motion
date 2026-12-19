@@ -237,6 +237,202 @@
     section.card{transition:none;opacity:1;transform:none}
   }
 
+
+  /* ===== Physical story book ===== */
+  body{background:
+    radial-gradient(1200px 700px at 50% 30%,rgba(232,182,76,.10),transparent 60%),
+    repeating-linear-gradient(90deg,#241407 0 90px,#2c1a0b 90px 92px,#201205 92px 180px),
+    linear-gradient(180deg,#2a180a,#170c04 70%,#120a03);
+    min-height:100vh}
+  header,nav.chapters,footer{display:none!important}
+  .progress-wrap{display:none!important}
+  main{display:block;max-width:none;margin:0;padding:0}
+  .chapter{display:contents!important}
+  .book-chrome{position:relative;z-index:6;max-width:1020px;margin:0 auto;
+    padding:14px 16px 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .book-chrome .lights{margin:0;flex:1 1 220px;max-width:420px}
+  .book-chrome .mode-toggle{margin:0}
+  .stage{position:relative;z-index:6;max-width:1020px;margin:6px auto 30px;padding:0 14px;
+    perspective:1800px}
+  .book{position:relative;border-radius:6px 14px 14px 6px;
+    box-shadow:0 34px 80px rgba(0,0,0,.75),0 6px 18px rgba(0,0,0,.6)}
+  /* page-edge stack on right + spine shadow left */
+  .book::before{content:"";position:absolute;top:6px;bottom:6px;right:-7px;width:7px;z-index:1;
+    background:repeating-linear-gradient(90deg,#e8d9b4 0 1px,#cbb98d 1px 2px);
+    border-radius:0 3px 3px 0;box-shadow:2px 3px 8px rgba(0,0,0,.5)}
+  .book::after{content:"";position:absolute;top:0;bottom:0;left:0;width:46px;z-index:3;pointer-events:none;
+    background:linear-gradient(90deg,rgba(60,38,10,.55),rgba(60,38,10,.18) 55%,transparent);
+    border-radius:6px 0 0 6px}
+  .page{display:none;position:relative;z-index:2;min-height:min(82vh,900px);
+    padding:52px clamp(22px,6vw,72px) 74px clamp(34px,7vw,84px);
+    border-radius:6px 14px 14px 6px;color:#2e2417;
+    background:
+      radial-gradient(900px 500px at 70% 0%,rgba(255,248,220,.65),transparent 60%),
+      radial-gradient(700px 500px at 10% 100%,rgba(160,116,52,.20),transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(100deg,#e9d7ab,#f6ead0 18%,#f3e5c3 55%,#ecd9ae);
+    --text:#2e2417;--muted:#6f5b3e;--panel:#f0e0ba;--panel2:#e7d3a6;--line:#c3a878;
+    --accent:#96690f;--accent2:#1e6b4a;--good:#1e7a45;--bad:#a82c40;--parch:#2e2417}
+  .page.on{display:block;transform-origin:left center}
+  .page.flip-next{animation:flipNext .55s ease both}
+  .page.flip-prev{animation:flipPrev .55s ease both}
+  @keyframes flipNext{from{opacity:.25;transform:rotateY(14deg) translateX(18px)}to{opacity:1;transform:none}}
+  @keyframes flipPrev{from{opacity:.25;transform:rotateY(-10deg) translateX(-14px)}to{opacity:1;transform:none}}
+  .running-head{position:absolute;top:20px;left:0;right:0;text-align:center;
+    font-variant:small-caps;letter-spacing:.18em;font-size:12.5px;color:#8a6d3b}
+  .running-head::after{content:"";display:block;width:120px;height:1px;margin:7px auto 0;
+    background:linear-gradient(90deg,transparent,#b08d4f,transparent)}
+  .page-num{position:absolute;bottom:22px;left:0;right:0;text-align:center;
+    font-variant:small-caps;letter-spacing:.2em;color:#8a6d3b;font-size:13px}
+  .ribbon{position:absolute;top:-6px;right:64px;width:26px;height:118px;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,#c23a52,#8e2438);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);
+    box-shadow:2px 4px 8px rgba(0,0,0,.35)}
+  /* content recolored as ink on parchment; sims stay dark illustration plates */
+  .page section.card{opacity:1;transform:none;background:transparent;border:0;box-shadow:none;
+    padding:0;border-radius:0}
+  .page .chapter-intro{background:transparent;border:0;box-shadow:none;padding:8px 0 0;overflow:visible}
+  .page .chapter-intro h2{color:#3a2a12}
+  .page .story{color:#3d2f1a}
+  .page .lede,.page .deep{color:#4c3b22}
+  .page p,.page li{text-align:justify;hyphens:auto}
+  .page .sim,.page pre,.page .log,.page .stream,.page canvas.scatter{
+    color:#f5ecd7;--text:#f5ecd7;--muted:#c9bfa4;--panel:#173d2b;--panel2:#0d2119;
+    --line:#33523f;--accent:#e8b64c;--accent2:#7fd8a4;--good:#7fd8a4;--bad:#e56b7a;
+    background:linear-gradient(180deg,#10281d,#0a1f16);
+    border:1px solid #8a6d3b;border-radius:10px;
+    box-shadow:inset 0 0 0 3px rgba(232,182,76,.12),0 6px 18px rgba(60,38,10,.35)}
+  .page .sim p,.page .sim li{text-align:left}
+  .page .eli5{background:linear-gradient(135deg,rgba(232,182,76,.30),rgba(255,248,220,.5));
+    border:1px solid #b08d4f;color:#3d2f1a}
+  .page .build-box{background:rgba(176,48,70,.12);border:1px solid #c08a94;color:#4c2430}
+  .page .build-box b{color:#8e2438}
+  .page .quiz .opt{background:rgba(255,250,235,.65);color:#2e2417;border:1px solid #b08d4f}
+  .page .quiz .opt.right{background:#dceccf;border-color:#1e7a45}
+  .page .quiz .opt.wrong{background:#f3d3d3;border-color:#a82c40}
+  .page .quiz .why{color:#5c4a2e}
+  .page code{background:rgba(120,90,40,.18);color:#4c3410}
+  .page .sim code,.page pre code{background:transparent;color:inherit}
+  .page table th{background:rgba(176,48,70,.14);color:#6e1f30}
+  .page th,.page td{border-color:#c3a878}
+  .page .story-beat{color:#4c3b22;border-color:#b08d4f}
+  .page select{background:#fff8e6;color:#2e2417;border-color:#b08d4f}
+  .page input[type=text],.page textarea{background:#fff8e6!important;color:#2e2417!important;
+    border:1px solid #b08d4f!important}
+  .page h2{font-variant:small-caps;letter-spacing:.02em}
+  .page .kicker{color:#8e2438}
+  /* cover */
+  .cover{display:none;position:relative;z-index:2;min-height:min(84vh,920px);cursor:pointer;
+    border-radius:8px 18px 18px 8px;text-align:center;color:#f3e5c3;
+    padding:64px clamp(24px,7vw,80px) 56px clamp(40px,8vw,96px);
+    background:
+      radial-gradient(800px 460px at 50% 18%,rgba(232,182,76,.20),transparent 62%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(115deg,#0d2c1e,#17452f 45%,#0d2c1e);
+    box-shadow:inset 0 0 0 2px rgba(232,182,76,.35),inset 14px 0 28px rgba(0,0,0,.55);
+    transform-origin:left center}
+  .cover.on{display:block}
+  .cover.opening{animation:coverOpen .9s ease both}
+  @keyframes coverOpen{from{transform:rotateY(0);opacity:1}to{transform:rotateY(-72deg);opacity:0}}
+  .cover-frame{border:2px solid rgba(232,182,76,.75);outline:1px solid rgba(232,182,76,.4);
+    outline-offset:8px;border-radius:6px;padding:clamp(30px,6vh,64px) 22px;height:100%}
+  .cover .press{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:#e8b64c}
+  .cover h1{font-size:clamp(42px,8vw,76px);margin:18px 0 6px;line-height:1.05;
+    background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b57f1e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+  .cover .sub{font-style:italic;font-size:clamp(17px,3vw,22px);color:#cfe6d4}
+  .cover .orn{color:#e8b64c;letter-spacing:.6em;margin:26px 0}
+  .cover .art{font-size:clamp(44px,9vw,72px);margin:10px 0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+  .cover .author{margin-top:30px;font-variant:small-caps;letter-spacing:.16em;color:#e8d9b4}
+  .cover .open-hint{margin-top:36px;display:inline-block;padding:12px 26px;border-radius:99px;
+    border:1px solid #e8b64c;color:#ffe9a8;font-weight:700;animation:floaty 2.6s ease-in-out infinite}
+  .cover .continue{margin-top:14px;color:#cfe6d4;font-style:italic}
+  /* contents */
+  .toc h2{text-align:center;font-variant:small-caps;font-size:34px;margin:6px 0 4px}
+  .toc .toc-orn{text-align:center;color:#96690f;letter-spacing:.5em;margin-bottom:26px}
+  .toc a{display:flex;align-items:baseline;gap:10px;color:#2e2417;text-decoration:none;
+    padding:10px 6px;border-radius:8px;font-size:17px}
+  .toc a:hover{background:rgba(176,48,70,.10)}
+  .toc .dots{flex:1;border-bottom:2px dotted #b08d4f;transform:translateY(-4px)}
+  .toc .pg{font-variant-numeric:tabular-nums;color:#6f5b3e}
+  .toc .roman-sm{color:#8e2438;font-variant:small-caps;letter-spacing:.12em;min-width:104px}
+  /* thumb-index tabs */
+  .thumb-tabs{position:absolute;right:-14px;top:120px;z-index:5;display:flex;flex-direction:column;gap:5px}
+  .thumb-tabs button{writing-mode:vertical-rl;padding:12px 5px;font-size:11.5px;letter-spacing:.08em;
+    border-radius:0 8px 8px 0;background:linear-gradient(90deg,#8e2438,#b03046);color:#fff3d6;
+    border:1px solid rgba(232,182,76,.6);border-left:0;opacity:.88}
+  .thumb-tabs button.on{opacity:1;background:linear-gradient(90deg,#b57f1e,#e8b64c);color:#2a1a05;
+    transform:translateX(4px)}
+  /* page-corner nav */
+  .corner{position:absolute;bottom:0;z-index:6;width:86px;height:86px;padding:0;border:0;cursor:pointer;
+    background:transparent;color:#8a6d3b;font-family:inherit}
+  .corner span{position:absolute;bottom:16px;font-size:13px;font-variant:small-caps;letter-spacing:.1em}
+  .corner.next{right:0}.corner.next span{right:18px}
+  .corner.prev{left:0}.corner.prev span{left:22px}
+  .corner::before{content:"";position:absolute;bottom:0;width:0;height:0;transition:all .25s;
+    filter:drop-shadow(-2px -2px 4px rgba(60,38,10,.35))}
+  .corner.next::before{right:0;border-style:solid;border-width:0 0 34px 34px;
+    border-color:transparent transparent #d9c28c transparent}
+  .corner.prev::before{left:0;border-style:solid;border-width:0 34px 34px 0;
+    border-color:transparent transparent #d9c28c transparent}
+  .corner:hover::before{border-bottom-width:58px}
+  .corner.next:hover::before{border-left-width:58px}
+  .corner.prev:hover::before{border-right-width:58px}
+  .corner:disabled{opacity:.25;cursor:default}
+  .book-foot{position:relative;z-index:6;max-width:1020px;margin:0 auto;padding:10px 16px 34px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    color:#e8d9b4;font-size:14px}
+  .book-foot .bar{flex:1 1 180px;height:8px;border-radius:99px;background:rgba(243,229,195,.18);
+    overflow:hidden;border:1px solid rgba(232,182,76,.4)}
+  .book-foot .bar>div{height:100%;background:linear-gradient(90deg,#b03046,#e8b64c,#7fd8a4)}
+  .book-foot button.ghost{border-color:rgba(232,182,76,.55);color:#ffe9a8}
+  @media(max-width:640px){
+    .stage{padding:0 8px}
+    .thumb-tabs{right:-4px;top:96px}
+    .thumb-tabs button{font-size:10px;padding:9px 3px}
+    .page{padding:46px 20px 70px 30px;min-height:76vh}
+    .ribbon{right:38px}
+    .toc .roman-sm{min-width:78px}
+    .toc a{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .page.flip-next,.page.flip-prev,.cover.opening,.cover .open-hint{animation:none!important}
+  }
+
+
+  /* picture-book text cut + diagrams */
+  .page .story{font-size:19px;line-height:1.65}
+  .page .story p{margin:0 0 10px;text-align:left}
+  details.readmore{margin:14px 0;border:1px dashed #b08d4f;border-radius:10px;padding:10px 14px;
+    background:rgba(255,250,235,.45)}
+  details.readmore summary{cursor:pointer;font-weight:700;color:#8e2438;font-variant:small-caps;
+    letter-spacing:.06em}
+  details.readmore[open ] summary{margin-bottom:10px}
+  .diagram{margin:6px 0 14px;padding:16px 10px 8px;border-radius:12px;text-align:center;
+    background:linear-gradient(180deg,#10281d,#0a1f16);border:1px solid #8a6d3b;
+    box-shadow:inset 0 0 0 3px rgba(232,182,76,.12),0 6px 18px rgba(60,38,10,.35)}
+  .diagram svg{max-width:100%;height:auto}
+  .diagram figcaption{color:#c9bfa4;font-style:italic;font-size:14px;margin-top:6px}
+  .dg-box{fill:#173d2b;stroke:#e8b64c;stroke-width:1.5}
+  .dg-box2{fill:#3d1730;stroke:#e56b7a;stroke-width:1.5}
+  .dg-txt{fill:#f5ecd7;font-family:Georgia,serif;font-size:13px}
+  .dg-small{fill:#c9bfa4;font-family:Georgia,serif;font-size:11px}
+  .dg-line{stroke:#7fd8a4;stroke-width:2;fill:none;stroke-dasharray:6 5;animation:dgflow 1.2s linear infinite}
+  .dg-line-red{stroke:#e56b7a;stroke-width:2;fill:none;stroke-dasharray:6 5;animation:dgflow 1.2s linear infinite}
+  @keyframes dgflow{to{stroke-dashoffset:-11}}
+  .dg-pulse{animation:dgpulse 2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes dgpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .dg-grow{animation:dggrow 2.6s ease-in-out infinite alternate;transform-origin:bottom;transform-box:fill-box}
+  @keyframes dggrow{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+  .dg-spin{animation:dgspin 9s linear infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes dgspin{to{transform:rotate(360deg)}}
+  .dg-blink{animation:dgblink 1.8s ease-in-out infinite}
+  @keyframes dgblink{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){
+    .dg-line,.dg-line-red,.dg-pulse,.dg-grow,.dg-spin,.dg-blink{animation:none!important}
+  }
+
 </style>
 </head>
 <body class="beginner">
@@ -1558,5 +1754,509 @@ document.querySelectorAll(".feynman-card").forEach(card=>{
   }
 })();
 </script>
+<script>
+
+/* ===== Physical story book layer ===== */
+(function(){
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chapterMeta = [
+    ["ch-start","Prologue","✉️ Prologue","✉️ The Letter Arrives"],
+    ["ch-1","Chapter I","I · Wish Letter","I · The Wish Letter"],
+    ["ch-2","Chapter II","II · Training","II · Training the Engine"],
+    ["ch-3","Chapter III","III · One Night","III · One Night, Every Home"],
+    ["ch-4","Chapter IV","IV · Great List","IV · The Great List"],
+    ["ch-5","Chapter V","V · Elf Agents","V · Elf Agents"],
+    ["ch-6","Chapter VI","VI · Workshops","VI · Many Workshops"],
+    ["ch-7","Chapter VII","VII · Guarding","VII · Guarding Christmas"],
+    ["ch-glossary","Reference Shelf","📖 Glossary","The Glossary Grimoire"]
+  ];
+  const metaOf = id => chapterMeta.find(m=>m[0]===id) || chapterMeta[0];
+
+  /* chrome: lights + mode toggle above the book */
+  const chrome = document.createElement("div"); chrome.className="book-chrome";
+  const lights = document.querySelector("header .lights");
+  if(lights) chrome.appendChild(lights);
+  const toggle = document.querySelector(".mode-toggle");
+  if(toggle) chrome.appendChild(toggle);
+  document.body.prepend(chrome);
+
+  /* stage + book */
+  const stage = document.createElement("div"); stage.className="stage";
+  const book = document.createElement("div"); book.className="book"; book.id="book";
+  stage.appendChild(book);
+  chrome.after(stage);
+
+  /* cover */
+  const savedPage = parseInt(localStorage.getItem("sim-page")||"0",10);
+  const cover = document.createElement("div");
+  cover.className="cover"; cover.id="bookCover"; cover.setAttribute("role","button");
+  cover.setAttribute("tabindex","0"); cover.setAttribute("aria-label","Open the book");
+  cover.innerHTML = `<div class="cover-frame">
+    <div class="press">🎄 The North Pole Workshop 🎄</div>
+    <h1>Systems in<br>Motion</h1>
+    <div class="sub">A Christmas storybook for new elves</div>
+    <div class="orn">✦ ❦ ✦</div>
+    <div class="art" aria-hidden="true">✉️ 🦌 🎅 🧸</div>
+    <p style="max-width:520px;margin:14px auto 0;color:#e8d9b4;font-style:italic">
+      In which a brand-new elf learns how the wish letters are read,
+      how the great Engine is trained, and how Christmas is delivered
+      to every home on Earth in a single night.</p>
+    <div class="author">Told by Pippa Hollybrook, Head Elf of the Sorting Hall</div>
+    <div><span class="open-hint">📖 Open the book</span></div>
+    ${savedPage>1?`<div class="continue">🔖 Your ribbon marks page ${savedPage} — opening resumes there.</div>`:""}
+  </div>`;
+  book.appendChild(cover);
+
+  /* build pages from existing DOM: chapter intro = title page, each card = a page */
+  const pages = [];   // {el, chapterId, kind}
+  const tocPage = document.createElement("div");
+  tocPage.className="page toc"; tocPage.id="tocPage";
+  book.appendChild(tocPage);
+  pages.push({el:tocPage, chapterId:"ch-start", kind:"toc", head:"Contents"});
+
+  document.querySelectorAll("main .chapter").forEach(ch=>{
+    const intro = ch.querySelector(".chapter-intro");
+    if(intro){
+      const p=document.createElement("div"); p.className="page title-page";
+      p.appendChild(intro); book.appendChild(p);
+      pages.push({el:p, chapterId:ch.id, kind:"title", head:metaOf(ch.id)[3]});
+    }
+    let pendingBeat=null;
+    [...ch.children].forEach(node=>{
+      if(node.classList && node.classList.contains("story-beat")){ pendingBeat=node; return; }
+      if(node.tagName!=="SECTION") return;
+      const p=document.createElement("div"); p.className="page";
+      if(pendingBeat){ p.appendChild(pendingBeat); pendingBeat=null; }
+      p.appendChild(node); book.appendChild(p);
+      pages.push({el:p, chapterId:ch.id, kind:"lesson", head:metaOf(ch.id)[3]});
+    });
+    if(pendingBeat){
+      const p=document.createElement("div"); p.className="page";
+      p.appendChild(pendingBeat); book.appendChild(p);
+      pages.push({el:p, chapterId:ch.id, kind:"lesson", head:metaOf(ch.id)[3]});
+    }
+  });
+  const totalPages = pages.length + 1; /* + cover counted as page 0 conceptually; contents = 1 */
+
+  /* running heads + page numbers */
+  pages.forEach((pg,i)=>{
+    const head=document.createElement("div"); head.className="running-head";
+    head.textContent = pg.kind==="toc" ? "❦ Contents ❦" : pg.head;
+    pg.el.prepend(head);
+    const num=document.createElement("div"); num.className="page-num";
+    num.textContent = "· " + (i+1) + " ·";
+    pg.el.appendChild(num);
+  });
+
+  /* contents entries with dotted leaders */
+  const firstPageOf = {};
+  pages.forEach((pg,i)=>{ if(!(pg.chapterId in firstPageOf)) firstPageOf[pg.chapterId]=i; });
+  tocPage.innerHTML = `<h2>Contents</h2><div class="toc-orn">✦ ❦ ✦</div>` +
+    chapterMeta.map(([id,roman,,title])=>
+      `<a href="#${id}" data-goto="${firstPageOf[id]}">
+         <span class="roman-sm">${roman}</span><span>${title.replace(/^[IVX]+ · /,"")}</span>
+         <span class="dots"></span><span class="pg">${firstPageOf[id]+1}</span></a>`).join("") +
+    `<p style="text-align:center;font-style:italic;color:#6f5b3e;margin-top:28px">
+       Santa's rule, printed inside every cover:<br>
+       <b>“Never use a machine you cannot explain.”</b></p>`;
+
+  /* ribbon + thumb tabs + corners */
+  const ribbon=document.createElement("div"); ribbon.className="ribbon"; ribbon.setAttribute("aria-hidden","true");
+  book.appendChild(ribbon);
+  const tabs=document.createElement("div"); tabs.className="thumb-tabs";
+  tabs.innerHTML = chapterMeta.map(([id,,tab])=>
+    `<button data-goto="${firstPageOf[id]}" data-ch="${id}" title="Jump to ${tab}">${tab}</button>`).join("");
+  book.appendChild(tabs);
+  const prev=document.createElement("button"); prev.className="corner prev"; prev.id="pagePrev";
+  prev.setAttribute("aria-label","Previous page"); prev.innerHTML="<span>‹ prev</span>";
+  const next=document.createElement("button"); next.className="corner next"; next.id="pageNext";
+  next.setAttribute("aria-label","Next page"); next.innerHTML="<span>next ›</span>";
+  book.append(prev,next);
+
+  /* footer chrome: page x of y + badge progress + contents button */
+  const foot=document.createElement("div"); foot.className="book-foot";
+  foot.innerHTML = `<button class="ghost" id="tocBtn">📑 Contents</button>
+    <span id="pageWhere">The cover</span>
+    <div class="bar" aria-hidden="true"><div id="bookBar" style="width:0%"></div></div>
+    <span id="badgeWhere"></span>`;
+  stage.after(foot);
+  const badgeSrc=document.getElementById("progressText");
+  const syncBadges=()=>{ document.getElementById("badgeWhere").textContent =
+    "🧸 " + (badgeSrc?badgeSrc.textContent:""); };
+  syncBadges();
+  if(badgeSrc && "MutationObserver" in window)
+    new MutationObserver(syncBadges).observe(badgeSrc,{childList:true,characterData:true,subtree:true});
+
+  /* navigation state: -1 = cover, 0..pages.length-1 */
+  let cur=-1;
+  function render(dir){
+    cover.classList.toggle("on", cur===-1);
+    pages.forEach((pg,i)=>{
+      const on = i===cur;
+      pg.el.classList.toggle("on",on);
+      pg.el.classList.remove("flip-next","flip-prev");
+      if(on && dir && !reduced){
+        void pg.el.offsetWidth;
+        pg.el.classList.add(dir>0?"flip-next":"flip-prev");
+      }
+      if(on) pg.el.querySelectorAll("section.card").forEach(s=>s.classList.add("seen"));
+    });
+    prev.disabled = cur===-1;
+    next.disabled = cur>=pages.length-1;
+    ribbon.style.display = cur===-1 ? "none" : "";
+    const where=document.getElementById("pageWhere");
+    if(cur===-1) where.textContent="The cover · click to open";
+    else where.textContent=`Page ${cur+1} of ${pages.length} · ${pages[cur].head}`;
+    document.getElementById("bookBar").style.width =
+      (cur<0?0:((cur+1)/pages.length*100)) + "%";
+    tabs.querySelectorAll("button").forEach(b=>
+      b.classList.toggle("on", cur>=0 && b.dataset.ch===pages[cur].chapterId));
+    if(cur>=0){
+      localStorage.setItem("sim-page", String(cur+1));
+      history.replaceState(null,"","#"+pages[cur].chapterId);
+    }
+  }
+  function goTo(i,dir){
+    cur=Math.max(-1,Math.min(pages.length-1,i));
+    render(dir===undefined?1:dir);
+    window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+  }
+  function openBook(){
+    const target = savedPage>1 && savedPage<=pages.length ? savedPage-1 : 0;
+    if(reduced){ goTo(target,1); return; }
+    cover.classList.add("opening");
+    setTimeout(()=>{ cover.classList.remove("opening"); goTo(target,1); },820);
+  }
+  cover.addEventListener("click",openBook);
+  cover.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openBook();} });
+  prev.onclick=()=>goTo(cur-1,-1);
+  next.onclick=()=>{ if(cur===-1) openBook(); else goTo(cur+1,1); };
+  document.getElementById("tocBtn").onclick=()=>goTo(0, cur>0?-1:1);
+  book.addEventListener("click",e=>{
+    const a=e.target.closest("[data-goto]");
+    if(a){ e.preventDefault(); goTo(parseInt(a.dataset.goto,10),1); }
+  });
+  document.addEventListener("keydown",e=>{
+    const t=e.target;
+    if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+    if(e.key==="ArrowRight"){ if(cur===-1) openBook(); else goTo(cur+1,1); }
+    if(e.key==="ArrowLeft") goTo(cur-1,-1);
+  });
+  let touchX=null,touchY=null;
+  book.addEventListener("touchstart",e=>{
+    const t=e.target;
+    if(t.closest("input,textarea,select,button,a")) {touchX=null;return;}
+    touchX=e.touches[0].clientX; touchY=e.touches[0].clientY;
+  },{passive:true});
+  book.addEventListener("touchend",e=>{
+    if(touchX===null) return;
+    const dx=e.changedTouches[0].clientX-touchX, dy=e.changedTouches[0].clientY-touchY;
+    touchX=null;
+    if(Math.abs(dx)>64 && Math.abs(dx)>Math.abs(dy)*1.6){
+      if(dx<0){ if(cur===-1) openBook(); else goTo(cur+1,1); }
+      else goTo(cur-1,-1);
+    }
+  },{passive:true});
+
+  /* initial position: deep link to chapter skips cover; otherwise cover */
+  const hashId = location.hash ? location.hash.slice(1) : "";
+  if(hashId && hashId in firstPageOf) goTo(firstPageOf[hashId],0);
+  else render(0);
+  window.__book = {goTo, openBook, pages:pages.length, current:()=>cur};
+})();
+</script>
+
+<script>
+
+/* ===== Picture-book cut + animated diagrams ===== */
+(function(){
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sentences = t => (t.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["”']?\s*/g) || [t]).map(s=>s.trim());
+
+  /* --- 1. story scenes: 3-5 short lines --- */
+  const shortStories = [
+    ["The letter arrived by reindeer post, sealed in red wax.","“You have been chosen,” it read, “as the newest elf of the North Pole Workshop.”","Santa has one rule: <span class=\"guide\">“Never use a machine you cannot explain.”</span>","Pippa Hollybrook, Head Elf, will teach you everything — from the very first word."],
+    ["Pippa leads you to the Sorting Hall. A river of wish letters pours through brass chutes.","One lands in your hands: <i>“Dear Santa, why is the sky blue? Also a kite.”</i>","The Engine cannot read pencil or hope. It can only do arithmetic — very fast arithmetic.","“Watch,” Pippa whispers. “Letter to numbers to answer. That is the whole secret.”"],
+    ["The Engine was not born wise. Once it answered wish letters with soup recipes.","It learned the way you learned: practice, billions of examples, gentle corrections.","This week you help train a new one.","“Anyone can <i>use</i> an engine,” Pippa says. “Elves here can <i>build</i> one.”"],
+    ["The great clock above the hall reads: <b>every home on Earth, in one night.</b>","Two billion chimneys. One sleigh.","Santa joins the lesson, cocoa in hand: “Can it work two billion times, before dawn — without the bill eating the toy budget?”","That arithmetic is this chapter."],
+    ["Behind three locks sits the Naughty-and-Nice List — a page for every child.","The Engine has never read it.","“An engine that answers without checking,” Pippa says, “sends a trumpet to a house with a newborn baby.”","So we fetch the right pages first. Elves call it <i>checking the List twice</i>."],
+    ["Last Christmas, an Engine was given a hammer and told to build a rocking horse.","It wrote a beautiful poem about a rocking horse.","Engines only produce words. A harness turns words into deeds.","“Trust,” Pippa says, “is not a feeling. It is a design.”"],
+    ["The North Pole is many workshops, not one — and blizzards cut the paths between them.","Keep wrapping, or stop until the storm clears?","No answer is always right. Only tradeoffs, chosen on purpose.","“Every system you build,” Pippa says, “is this workshop in a blizzard.”"],
+    ["Christmas Eve is tomorrow. The List must stay secret. Pranksters will mail fake wishes.","And one promise cannot break: <i>no child gets skipped.</i>","Locks, fair shares, measured promises, defenses against trick letters.","Santa waits at the end — with your elf badge."],
+    ["Every workshop has reference books by the cocoa kettle. This is ours.","One plain sentence per word of power.","Even Pippa checks the Grimoire. She just does it with more confidence."]
+  ];
+  document.querySelectorAll(".story").forEach((story,i)=>{
+    const lines = shortStories[i];
+    if(lines) story.innerHTML = lines.map(p=>`<p>${p}</p>`).join("");
+  });
+  document.querySelectorAll(".story-beat").forEach(beat=>{
+    beat.textContent = sentences(beat.textContent).slice(0,2).join(" ");
+  });
+
+  /* --- 2. prose -> captions + Read more --- */
+  function makeDetails(label){
+    const d=document.createElement("details"); d.className="readmore";
+    const s=document.createElement("summary"); s.textContent=label; d.appendChild(s);
+    return d;
+  }
+  document.querySelectorAll(".page section.card").forEach(card=>{
+    const lede=card.querySelector(":scope > .lede");
+    if(lede){
+      const parts=sentences(lede.textContent);
+      if(parts.length>2){
+        const rest=parts.slice(2).join(" ");
+        lede.innerHTML=parts.slice(0,2).join(" ");
+        const d=makeDetails("📖 More");
+        const p=document.createElement("p"); p.textContent=rest; d.appendChild(p);
+        lede.after(d);
+      }
+    }
+    const deeps=[...card.querySelectorAll(":scope > .deep, :scope > ul.deep, :scope > ol.deep")];
+    if(deeps.length){
+      const d=makeDetails("📖 More");
+      deeps[0].before(d);
+      deeps.forEach(n=>d.appendChild(n));
+    }
+    card.querySelectorAll(":scope > p:not(.lede)").forEach(p=>{
+      if(p.closest(".sim,.quiz,.feynman-card")||card.classList.contains("feynman-card")) return;
+      if(sentences(p.textContent).length>3){
+        const d=makeDetails("📖 More"); p.before(d); d.appendChild(p);
+      }
+    });
+    card.querySelectorAll("pre").forEach(pre=>{
+      if(pre.textContent.split("\n").length>7){
+        const d=makeDetails("💻 Code"); pre.before(d); d.appendChild(pre);
+      }
+    });
+    const eli5=card.querySelector(".eli5");
+    if(eli5){
+      const parts=sentences(eli5.textContent.replace(/^🌱\s*/,""));
+      if(parts.length>2) eli5.innerHTML="🌱 "+parts.slice(0,2).join(" ");
+    }
+  });
+  document.querySelectorAll(".quiz .why").forEach(why=>{
+    why.textContent=sentences(why.textContent)[0]||why.textContent;
+  });
+  /* technical mode: depth open by default */
+  function syncDetails(){
+    const tech=!document.body.classList.contains("beginner");
+    document.querySelectorAll("details.readmore").forEach(d=>{ if(tech) d.open=true; });
+  }
+  ["modeBeginner","modeTech"].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b) b.addEventListener("click",()=>setTimeout(syncDetails,0));
+  });
+  syncDetails();
+
+  /* --- 3. animated diagrams --- */
+  const packet=(path,dur,color)=>reduced?"":`<circle r="6" fill="${color||"#e8b64c"}"><animateMotion dur="${dur||2.4}s" repeatCount="indefinite" path="${path}"/></circle>`;
+  const box=(x,y,w,h,label,sub,cls)=>`<rect class="${cls||"dg-box"}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>
+    <text class="dg-txt" x="${x+w/2}" y="${y+h/2+(sub?-2:5)}" text-anchor="middle">${label}</text>
+    ${sub?`<text class="dg-small" x="${x+w/2}" y="${y+h/2+16}" text-anchor="middle">${sub}</text>`:""}`;
+  const flow=(items,caption)=>{ /* horizontal flow of boxes */
+    const w=640,bw=118,gap=(w-items.length*bw)/(items.length+1);let x=gap,svg="";
+    items.forEach((it,i)=>{
+      if(i>0){const x0=x-gap+6,x1=x-6,y=55;
+        svg+=`<path class="dg-line" d="M${x0} ${y} L${x1} ${y}"/>`+packet(`M${x0} ${y} L${x1} ${y}`,1.6+i*.3);}
+      svg+=box(x,25,bw,60,it[0],it[1]); x+=bw+gap;
+    });
+    return `<svg viewBox="0 0 640 110" role="img">${svg}</svg><figcaption>${caption}</figcaption>`;
+  };
+  const cycle=(items,caption)=>{
+    const cx=320,cy=105,R=78;let svg=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#33523f" stroke-width="2" stroke-dasharray="6 5" class="dg-spin"/>`;
+    items.forEach((it,i)=>{
+      const a=-Math.PI/2+i*2*Math.PI/items.length;
+      const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+      svg+=`<g class="dg-pulse" style="animation-delay:${i*.35}s"><circle cx="${x}" cy="${y}" r="34" class="dg-box"/>
+        <text class="dg-txt" x="${x}" y="${y+1}" text-anchor="middle" font-size="12">${it[0]}</text>
+        <text class="dg-small" x="${x}" y="${y+15}" text-anchor="middle">${it[1]||""}</text></g>`;
+    });
+    if(!reduced) svg+=`<circle r="7" fill="#e8b64c"><animateMotion dur="7s" repeatCount="indefinite" path="M${cx} ${cy-R} a${R} ${R} 0 1 1 -.1 0"/></circle>`;
+    return `<svg viewBox="0 0 640 215" role="img">${svg}</svg><figcaption>${caption}</figcaption>`;
+  };
+  const diagrams={
+    "start-words":()=>flow([["✉️ Letter","your words"],["🔢 Tokens","chunks"],["🧠 Model","guesses next"],["💬 Answer","one token at a time"]],
+      "The whole course in one picture: words → tokens → guesses → answer."),
+    "kvcache":()=>{let bars="";for(let i=0;i<10;i++){const h=14+i*11;
+      bars+=`<rect class="dg-grow" style="animation-delay:${i*.18}s" x="${90+i*48}" y="${130-h}" width="34" height="${h}" rx="4" fill="${i>7?"#e56b7a":"#7fd8a4"}"/>`;}
+      return `<svg viewBox="0 0 640 150" role="img">${bars}<line x1="70" y1="130" x2="590" y2="130" stroke="#e8b64c" stroke-width="2"/>
+      <text class="dg-small" x="320" y="146" text-anchor="middle">conversation grows → KV cache grows → GPU memory fills</text></svg>
+      <figcaption>Every token you add is remembered — and memory is the budget.</figcaption>`;},
+    "data-pipeline":()=>flow([["📚 Raw text","books + web"],["🧹 Clean","dedupe, filter"],["🔢 Tokenize","to numbers"],["📦 Batches","training food"]],
+      "The Engine's storybooks, prepared: gather, clean, chop, serve."),
+    "pretraining":()=>cycle([["Guess","next token"],["Measure","the error"],["Nudge","the weights"],["Repeat","billions ×"]],
+      "Training is one loop: guess, measure, nudge, repeat."),
+    "checkpoint-sft":()=>flow([["🧠 Pretrained","knows text"],["🎓 SFT","learns manners"],["⚖️ DPO","learns taste"],["💾 Checkpoint","save progress"]],
+      "First knowledge, then manners, then taste — saving progress all along."),
+    "serving-options":()=>{let svg=box(30,62,130,56,"✉️ Wish letters","millions");
+      [["☁️ Bedrock","rent by letter",25],["🏭 SageMaker","your cloud stable",75],["🖥️ Own GPUs","your hardware",125]].forEach(([l,s,y],i)=>{
+        svg+=`<path class="dg-line" d="M160 90 C 260 90, 300 ${y+22}, 400 ${y+22}"/>`+
+          packet(`M160 90 C 260 90, 300 ${y+22}, 400 ${y+22}`,2+i*.5)+box(400,y,170,44,l,s);});
+      return `<svg viewBox="0 0 640 185" role="img">${svg}</svg><figcaption>Three homes for the Engine. The letters fan out; the bill differs.</figcaption>`;},
+    "streaming-arch":()=>flow([["📱 Elf app","Amplify"],["⚡ Lambda","web function"],["🧠 Engine","tokens"],["📡 Stream","word by word"]],
+      "The answer streams home token by token — no waiting for the full letter."),
+    "cost-calc":()=>{let seats="";for(let r=0;r<3;r++)for(let c=0;c<8;c++){
+        const on=(r*8+c)<19;
+        seats+=`<rect class="${on?"dg-blink":""}" style="animation-delay:${(r*8+c)*.12}s" x="${150+c*44}" y="${28+r*40}" width="34" height="30" rx="7" fill="${on?"#e8b64c":"#173d2b"}" stroke="#e8b64c"/>`;}
+      return `<svg viewBox="0 0 640 165" role="img">${seats}<text class="dg-small" x="320" y="158" text-anchor="middle">batching: many elves, one sleigh ride — seats fill, cost per letter falls</text></svg>
+      <figcaption>Batching fills the sleigh. Empty seats are money burned.</figcaption>`;},
+    "rag-pipeline":()=>flow([["❓ Question","",""],["🔍 Retrieve","fetch pages"],["📄 Context","lay open"],["🧠 Answer","with receipts"]].map(a=>[a[0],a[1]]),
+      "Check the List first, then answer — with the pages open beside the letter."),
+    "ann-hnsw":()=>{let svg="",pts=[[110,90],[200,45],[290,95],[380,40],[470,90],[545,50],[245,140],[420,140]];
+      pts.forEach((p,i)=>{ if(i>0) svg+=`<path class="dg-line" d="M${pts[i-1][0]} ${pts[i-1][1]} L${p[0]} ${p[1]}"/>`; });
+      pts.forEach((p,i)=>{svg+=`<circle class="${i===7?"dg-pulse":""}" cx="${p[0]}" cy="${p[1]}" r="${i===7?15:10}" fill="${i===7?"#e8b64c":"#173d2b"}" stroke="#7fd8a4" stroke-width="2"/>`;});
+      svg+=packet("M"+pts.map(p=>p.join(" ")).join(" L"),4);
+      return `<svg viewBox="0 0 640 180" role="img">${svg}<text class="dg-small" x="320" y="172" text-anchor="middle">hop from neighbor to neighbor until the closest page is found</text></svg>
+      <figcaption>HNSW: a graph of pages. Hop toward the answer instead of reading everything.</figcaption>`;},
+    "agent-loop":()=>cycle([["🧠 Think","model"],["🛠️ Tool","harness runs it"],["👀 Observe","result"],["🔁 Decide","again / done"]],
+      "The agent loop: think, act, observe, repeat — until done or Santa approves."),
+    "agent-reliability":()=>flow([["📤 Try","send once"],["💥 Hiccup","network"],["🔁 Retry","same key"],["✅ Once","booked once"]],
+      "Retries are safe when every try carries the same idempotency key."),
+    "agent-evals":()=>{let rows="";[["accuracy",.86],["safety",.97],["cost",.62],["speed",.74]].forEach(([l,v],i)=>{
+        rows+=`<text class="dg-txt" x="120" y="${42+i*34}" text-anchor="end">${l}</text>
+        <rect x="135" y="${28+i*34}" width="380" height="18" rx="9" fill="#173d2b"/>
+        <rect class="dg-grow" style="animation-delay:${i*.25}s;transform-origin:left" x="135" y="${28+i*34}" width="${380*v}" height="18" rx="9" fill="#7fd8a4"/>`;});
+      return `<svg viewBox="0 0 640 165" role="img">${rows}</svg><figcaption>Evals are report cards: measure before you trust.</figcaption>`;},
+    "replication":()=>{let svg=box(40,62,140,56,"👑 Leader","accepts writes");
+      [[430,18,"Follower","us-west"],[430,78,"Follower","eu-west"],[430,138,"Follower","ap-south"]].forEach(([x,y,l,s],i)=>{
+        svg+=`<path class="dg-line" d="M180 90 C 300 90, 330 ${y+24}, ${x} ${y+24}"/>`+
+          packet(`M180 90 C 300 90, 330 ${y+24}, ${x} ${y+24}`,1.8+i*.6)+box(x,y,150,48,l,s);});
+      return `<svg viewBox="0 0 640 200" role="img">${svg}</svg><figcaption>One leader writes; copies spread outward, arriving at different times.</figcaption>`;},
+    "cap":()=>`<svg viewBox="0 0 640 170" role="img">
+      ${box(60,55,170,62,"🏔️ Workshop A","balance $100")}
+      ${box(410,55,170,62,"🏔️ Workshop B","balance $100", "dg-box2")}
+      <path class="dg-line-red" d="M230 86 L410 86"/>
+      <text x="320" y="70" text-anchor="middle" font-size="30">🌨️</text>
+      <text class="dg-small" x="320" y="140" text-anchor="middle">blizzard cuts the path — each side decides alone</text></svg>
+      <figcaption>A partition: two workshops, one truth, no phone line.</figcaption>`,
+    "quorum":()=>{let svg="";for(let i=0;i<5;i++){const x=120+i*100,down=i===4;
+        svg+=`<g class="${down?"":"dg-pulse"}" style="animation-delay:${i*.3}s"><circle cx="${x}" cy="70" r="34" fill="${down?"#3d1730":"#173d2b"}" stroke="${down?"#e56b7a":"#7fd8a4"}" stroke-width="2"/>
+        <text x="${x}" y="80" text-anchor="middle" font-size="24">${down?"✕":"🧝"}</text></g>`;}
+      return `<svg viewBox="0 0 640 140" role="img">${svg}<text class="dg-small" x="320" y="130" text-anchor="middle">4 of 5 elves agree — majority rules, work continues</text></svg>
+      <figcaption>Quorum: a majority agreeing is enough to decide.</figcaption>`;},
+    "queues":()=>{let svg=box(30,55,120,56,"✉️ Letters","arriving");
+      for(let i=0;i<5;i++) svg+=`<circle class="dg-blink" style="animation-delay:${i*.3}s" cx="${205+i*46}" cy="83" r="15" fill="#e8b64c"/>`;
+      svg+=box(470,55,140,56,"🧝 Bakers","working");
+      svg+=packet("M150 83 L470 83",3);
+      return `<svg viewBox="0 0 640 150" role="img">${svg}<text class="dg-small" x="320" y="140" text-anchor="middle">the line absorbs the rush — if it never shrinks, hire bakers</text></svg>
+      <figcaption>A queue smooths rushes. It cannot fix a permanent deficit.</figcaption>`;},
+    "auth-tenancy":()=>`<svg viewBox="0 0 640 170" role="img">
+      ${box(50,50,160,70,"👧 Child A","her page only")}
+      ${box(430,50,160,70,"👦 Child B","his page only","dg-box2")}
+      <rect x="292" y="30" width="56" height="110" rx="8" fill="#3d2c10" stroke="#e8b64c"/>
+      <text x="320" y="95" text-anchor="middle" font-size="28">🔐</text>
+      <text class="dg-small" x="320" y="162" text-anchor="middle">tenant walls: no child ever sees another's page</text></svg>
+      <figcaption>Multi-tenancy: strong walls between every child's page.</figcaption>`,
+    "slo-security":()=>`<svg viewBox="0 0 640 165" role="img">
+      <path d="M170 135 A150 150 0 0 1 470 135" fill="none" stroke="#33523f" stroke-width="16"/>
+      <path d="M170 135 A150 150 0 0 1 445 92" fill="none" stroke="#7fd8a4" stroke-width="16" stroke-dasharray="6 5" class="dg-line"/>
+      <g class="dg-pulse"><line x1="320" y1="135" x2="420" y2="70" stroke="#e8b64c" stroke-width="5"/>
+      <circle cx="320" cy="135" r="10" fill="#e8b64c"/></g>
+      <text class="dg-txt" x="320" y="160" text-anchor="middle">99.9% — no child skipped</text></svg>
+      <figcaption>An SLO is a measured promise, with a budget for bad nights.</figcaption>`
+  };
+  let added=0;
+  Object.entries(diagrams).forEach(([lesson,make])=>{
+    const card=document.querySelector(`section.card[data-lesson="${lesson}"]`);
+    if(!card) return;
+    const fig=document.createElement("figure"); fig.className="diagram";
+    fig.innerHTML=make();
+    const anchor=card.querySelector(":scope > .lede")||card.querySelector(":scope > h2");
+    if(anchor) anchor.after(fig); else card.prepend(fig);
+    added++;
+  });
+  window.__diagramsAdded=added;
+})();
+</script>
+
+<script>
+
+/* ===== extra picture-book tightening ===== */
+(function(){
+  const sentences = t => (t.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["”']?\s*/g) || [t]).map(s=>s.trim());
+  const mk=(label)=>{const d=document.createElement("details");d.className="readmore";
+    const s=document.createElement("summary");s.textContent=label;d.appendChild(s);return d;};
+  /* chapter intro ledes + build boxes: one sentence */
+  document.querySelectorAll(".chapter-intro .lede").forEach(lede=>{
+    const parts=sentences(lede.textContent);
+    if(parts.length>1){
+      lede.textContent=parts[0];
+      const d=mk("📖 More"); const p=document.createElement("p");
+      p.textContent=parts.slice(1).join(" "); d.appendChild(p); lede.after(d);
+    }
+  });
+  document.querySelectorAll(".build-box").forEach(b=>{
+    const parts=sentences(b.textContent);
+    if(parts.length>1) b.textContent=parts.slice(0,2).join(" ");
+  });
+  /* card ledes: first sentence only (rest already in details from earlier pass if >2) */
+  document.querySelectorAll(".page section.card > .lede").forEach(lede=>{
+    const parts=sentences(lede.textContent);
+    if(parts.length>1){
+      const d=mk("📖 More"); const p=document.createElement("p");
+      p.textContent=parts.slice(1).join(" "); d.appendChild(p);
+      lede.textContent=parts[0]; lede.after(d);
+    }
+  });
+  /* analogy: one sentence */
+  document.querySelectorAll(".eli5").forEach(e=>{
+    const parts=sentences(e.textContent.replace(/^🌱\s*/,""));
+    if(parts.length>1) e.innerHTML="🌱 "+parts[0];
+  });
+  /* tables into collapsibles (glossary exempt) */
+  document.querySelectorAll(".page section.card table").forEach(t=>{
+    if(t.closest("#ch-glossary")||t.querySelector("th")?.textContent==="Term") return;
+    const d=mk("📖 More"); t.before(d); d.appendChild(t);
+  });
+  /* Feynman: keep prompt, collapse the rest of the prose */
+  document.querySelectorAll(".feynman-card").forEach(card=>{
+    const ps=[...card.querySelectorAll(":scope > p")];
+    if(ps.length>1){
+      const d=mk("📖 More"); ps[0].after(d);
+      ps.slice(1).forEach(p=>d.appendChild(p));
+    }
+  });
+  /* static verdicts: one sentence (live ones overwrite themselves) */
+  document.querySelectorAll(".verdict").forEach(v=>{
+    if(v.id==="stageDetail") return;
+    const parts=sentences(v.textContent);
+    if(parts.length>1 && !v.querySelector("button")) v.textContent=parts[0];
+  });
+  const sd=document.getElementById("stageDetail");
+  if(sd) sd.innerHTML="<b>Press Send prompt.</b> Then watch the letter travel, stage by stage.";
+  const tech=!document.body.classList.contains("beginner");
+  if(tech) document.querySelectorAll("details.readmore").forEach(d=>d.open=true);
+})();
+</script>
+
+<script>
+
+(function(){
+  const sentences=t=>(t.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["”']?\s*/g)||[t]).map(s=>s.trim());
+  document.querySelectorAll(".build-box").forEach(b=>{
+    const p=sentences(b.textContent); if(p.length>1) b.textContent=p[0];
+  });
+  document.querySelectorAll(".story-beat").forEach(b=>{
+    const p=sentences(b.textContent); if(p.length>1) b.textContent=p[0];
+  });
+  document.querySelectorAll(".diagram figcaption").forEach(c=>{
+    const p=sentences(c.textContent); if(p.length>1) c.textContent=p[0];
+  });
+})();
+</script>
+
+<script>
+
+(function(){
+  /* final trim: drop the last story line on title pages (kept in Read more spirit: scene stays 3 lines) */
+  document.querySelectorAll(".story").forEach(s=>{
+    const ps=s.querySelectorAll("p");
+    if(ps.length>3) ps[ps.length-1].remove();
+  });
+  const note=document.querySelector("#tocPage p");
+  if(note) note.innerHTML="<b>“Never use a machine you cannot explain.”</b>";
+})();
+</script>
+
 </body>
 </html>
