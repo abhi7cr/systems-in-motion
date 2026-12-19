@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Systems in Motion — Build Your Own LLM & Agent Harness</title>
+<title>Systems in Motion — A North Pole Storybook of AI</title>
 <meta name="description" content="From zero to production: prompt journey, build your own LLM, serve on AWS, RAG, agent harness, distributed systems core, hardening. Interactive, beginner-first.">
 <style>
   :root{
@@ -160,21 +160,101 @@
   .log{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0a0f1e;border:1px solid var(--line);
     border-radius:12px;padding:14px;min-height:120px;white-space:pre-wrap;color:#c9d6f5}
   .chapter-nav-foot{display:flex;justify-content:space-between;gap:10px}
+
+  /* ===== Christmas storybook theme ===== */
+  :root{--bg:#0a1f18;--panel:#12291f;--panel2:#0d2119;--line:#2c4a38;
+    --text:#f5ecd7;--muted:--muted:#c9bfa4;--accent:#e8b64c;--accent2:#7fd8a4;
+    --bad:#e56b7a;--good:#7fd8a4;--cran:#b03046;--pine:#123527;--parch:#f3e5c3}
+  body{background:
+    radial-gradient(1100px 500px at 50% -120px,rgba(232,182,76,.16),transparent 60%),
+    radial-gradient(900px 600px at 90% 10%,rgba(176,48,70,.14),transparent 55%),
+    linear-gradient(180deg,#0a1f18,#071510 60%,#0a1f18);
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif}
+  h1,h2,h3,.chapter-intro h2{font-family:Georgia,"Playfair Display","Iowan Old Style",serif;letter-spacing:.2px}
+  header h1{font-size:clamp(38px,7vw,64px);color:var(--parch);
+    text-shadow:0 2px 0 #5a3d12,0 6px 28px rgba(232,182,76,.35)}
+  header h1 .hl{color:var(--accent);font-style:italic}
+  .story-kicker{color:var(--accent);letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700}
+  .subtitle{font-style:italic;color:var(--accent2);font-size:20px;margin:2px 0 12px}
+  .lights{height:22px;margin:-34px auto 18px;max-width:760px;position:relative;
+    background-image:radial-gradient(circle at 6px 10px,#ffd166 3.5px,transparent 4.5px),
+      radial-gradient(circle at 26px 14px,#e56b7a 3.5px,transparent 4.5px),
+      radial-gradient(circle at 46px 10px,#7fd8a4 3.5px,transparent 4.5px),
+      radial-gradient(circle at 66px 14px,#8ecae6 3.5px,transparent 4.5px);
+    background-size:80px 22px;background-repeat:repeat-x;
+    filter:drop-shadow(0 0 6px rgba(255,209,102,.8));animation:twinkle 1.6s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.65}to{opacity:1}}
+  nav.chapters{background:rgba(10,31,24,.94);border-bottom:1px solid #3a5c46}
+  nav.chapters button{font-family:inherit;border-radius:99px}
+  nav.chapters button.on{background:var(--cran);color:#fff3d6;border-color:var(--accent)}
+  section.card{background:linear-gradient(180deg,rgba(243,229,195,.055),rgba(18,41,31,.92));
+    border:1px solid #3a5c46;border-radius:18px;
+    box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 0 0 1px rgba(232,182,76,.08)}
+  .sim{background:rgba(7,21,16,.72);border:1px solid #33523f}
+  .kicker{color:var(--accent)}
+  .chapter-intro{text-align:center;padding:44px 30px 34px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(600px 220px at 50% -60px,rgba(232,182,76,.22),transparent 65%),
+      linear-gradient(180deg,#173d2b,#0d2119);
+    border:1px solid #476b52;border-radius:22px;
+    box-shadow:0 16px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(232,182,76,.18)}
+  .chapter-intro::before{content:"✦ ❦ ✦";display:block;color:var(--accent);letter-spacing:.5em;margin-bottom:10px}
+  .chapter-intro::after{content:"─── ❦ ───";display:block;color:var(--accent);margin-top:20px;letter-spacing:.3em}
+  .chapter-intro h2{font-size:clamp(30px,5.4vw,44px);color:var(--parch);margin:6px 0 12px}
+  .chapter-intro .lede{text-align:left;max-width:680px;margin:0 auto}
+  .roman{font-size:15px;letter-spacing:.42em;color:var(--accent);text-transform:uppercase;font-weight:700}
+  .banner{font-size:44px;margin:6px 0 2px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+  .story{text-align:left;max-width:680px;margin:18px auto 0;font-size:17px;line-height:1.75;color:#efe3c2}
+  .story p{margin:0 0 12px}
+  .story p:first-of-type::first-letter{font-size:52px;line-height:.86;float:left;
+    padding:4px 10px 0 0;color:var(--accent);font-weight:700}
+  .story .guide{color:var(--accent2);font-style:italic}
+  .build-box{text-align:left;background:rgba(176,48,70,.16);border:1px solid #7c4350}
+  .build-box b{color:#ffb3ba}
+  .eli5{background:linear-gradient(135deg,rgba(232,182,76,.14),rgba(18,53,39,.9));border:1px solid #6b5a2e}
+  .eli5 b{color:var(--accent)}
+  button{background:linear-gradient(180deg,#f0c25e,#d99a2b);color:#2a1a05;font-family:inherit}
+  button.ghost{background:transparent;color:var(--text);border:1px solid #476b52}
+  .quiz{border-top:1px dashed #6b5a2e}
+  .quiz::before{content:"🎄 Elf Trial";display:block;color:var(--accent);
+    font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+  .feynman-card{border-color:#6b5a2e;background:linear-gradient(180deg,rgba(232,182,76,.10),rgba(18,41,31,.95))}
+  .feynman-card::before{content:"🦌 Teach the New Reindeer";display:block;color:var(--accent);
+    font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+  .story-beat{max-width:680px;margin:4px auto;padding:18px 22px;text-align:center;
+    font-style:italic;font-size:16.5px;line-height:1.7;color:#efe3c2;
+    border-top:1px solid #6b5a2e;border-bottom:1px solid #6b5a2e}
+  .story-beat::before{content:"❦ ";color:var(--accent)}
+  .chapter.on{animation:pageTurn .55s ease both}
+  @keyframes pageTurn{from{opacity:0;transform:translateX(26px) rotateY(2.5deg)}to{opacity:1;transform:none}}
+  .progress>div{background:linear-gradient(90deg,var(--cran),var(--accent),var(--accent2),var(--cran));
+    background-size:200% 100%}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+  header,nav.chapters,main,.progress-wrap,footer{position:relative;z-index:6}
+  nav.chapters{z-index:20}
+  @media (prefers-reduced-motion:reduce){
+    .chapter.on,.lights,.hero-anim span,.node .val,.stage.active,.stage.active .ic{animation:none!important}
+    section.card{transition:none;opacity:1;transform:none}
+  }
+
 </style>
 </head>
 <body class="beginner">
 <header>
+  <div class="lights" aria-hidden="true"></div>
+  <p class="story-kicker">🎄 The North Pole Workshop presents 🎄</p>
   <h1>Systems in <span class="hl">Motion</span></h1>
-  <p>From zero to building your own LLM and agent harness in production on AWS. No prior knowledge assumed — every term defined, every idea touchable.</p>
-  <div class="hero-anim" aria-hidden="true"><span>📱</span><span>➡️</span><span>🌐</span><span>➡️</span><span>🔢</span><span>➡️</span><span>🎛️</span></div>
+  <p class="subtitle">A Christmas storybook for new elves</p>
+  <p>On the coldest night of the year, a letter arrives with your name on it: you have been chosen as the newest elf in Santa's workshop — the one being rebuilt with artificial intelligence. No prior knowledge assumed. Every term defined, every idea touchable, every toy earned.</p>
+  <div class="hero-anim" aria-hidden="true"><span>✉️</span><span>➡️</span><span>🦌</span><span>➡️</span><span>🎅</span><span>➡️</span><span>🧸</span></div>
   <div class="mode-toggle">
-    <button id="modeBeginner" class="on">🌱 Beginner</button>
-    <button id="modeTech" class="ghost">🛠️ Technical</button>
+    <button id="modeBeginner" class="on">🧝 New Elf (Beginner)</button>
+    <button id="modeTech" class="ghost">🎓 Head Elf (Technical)</button>
   </div>
 </header>
 <nav class="chapters"><div class="inner" id="chapterNav"></div></nav>
 <div class="progress-wrap">
-  <div class="progress-label"><span>Your progress (checks + explain-it-backs)</span><span id="progressText">0 / 0</span></div>
+  <div class="progress-label"><span>🧸 Toys built &amp; workshop badges (elf trials + teach-a-fellow-elf)</span><span id="progressText">0 / 0</span></div>
   <div class="progress"><div id="progressBar"></div></div>
 </div>
 <main>
@@ -819,11 +899,11 @@ messages = [system, user_task]
 <div class="fey-rubric" style="margin-top:14px"></div>
 <div class="verdict fey-model" style="display:none"><b>One way to say it:</b> Production means identity and tenant isolation on every request, rate limits metered in tokens, SLOs with error budgets, hard cost caps, and layered defenses against prompt injection — because real users, real attackers, and real bills show up.</div>
 </div></section></div>
-<div class="chapter" id="ch-glossary"><div class="chapter-intro"><span class="kicker">Chapter 📖</span>
-<h2>Glossary</h2><p class="lede" style="margin:0">Every term in the course, in one plain sentence. Come back whenever a word feels fuzzy.</p>
+<div class="chapter" id="ch-glossary"><div class="chapter-intro"><span class="kicker">The Reference Shelf 📖</span>
+<h2>The Glossary Grimoire</h2><p class="lede" style="margin:0">Every term in the course, in one plain sentence. Come back whenever a word feels fuzzy.</p>
 <div class="build-box">🛠️ <b>After this chapter you can build:</b> Look things up fast — that's a skill, not a shortcut.</div></div><section class="card"><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td><b>API</b></td><td>The agreed format for one program to ask another for something.</td></tr><tr><td><b>Attention</b></td><td>Mechanism letting each token weigh how much to listen to earlier tokens.</td></tr><tr><td><b>Backpropagation</b></td><td>Calculus that assigns each weight its share of blame for an error.</td></tr><tr><td><b>Batching</b></td><td>Processing many requests together so they share expensive work.</td></tr><tr><td><b>Checkpoint</b></td><td>Saved snapshot of model + training state, for resuming after crashes.</td></tr><tr><td><b>Context window</b></td><td>Max tokens a model can consider at once (prompt + answer).</td></tr><tr><td><b>Cosine similarity</b></td><td>Angle-based similarity between vectors: 1 = same direction.</td></tr><tr><td><b>Decode</b></td><td>Generating tokens one at a time after the prompt is processed.</td></tr><tr><td><b>Embedding</b></td><td>A vector (list of numbers) representing meaning.</td></tr><tr><td><b>Eval</b></td><td>A fixed test set with known-good outcomes, run to measure quality.</td></tr><tr><td><b>FLOPs</b></td><td>Floating-point operations — a count of arithmetic work.</td></tr><tr><td><b>Float</b></td><td>Decimal number stored in fixed bits; fewer bits = smaller/faster/rougher.</td></tr><tr><td><b>GPU</b></td><td>Chip doing millions of simple arithmetic ops in parallel.</td></tr><tr><td><b>Gradient</b></td><td>Direction in which error increases; training steps the opposite way.</td></tr><tr><td><b>Harness</b></td><td>Your code around the model: tools, loop, limits, logging.</td></tr><tr><td><b>HNSW</b></td><td>Layered graph index for fast approximate nearest-neighbor search.</td></tr><tr><td><b>Idempotency</b></td><td>Doing an operation twice has the same effect as once.</td></tr><tr><td><b>Inference</b></td><td>Running a trained model to get outputs (vs training it).</td></tr><tr><td><b>KV cache</b></td><td>Stored Key/Value vectors so past tokens aren't recomputed.</td></tr><tr><td><b>Latency</b></td><td>How long one request waits. Throughput = how many finish per second.</td></tr><tr><td><b>Logits</b></td><td>Raw scores the model outputs before softmax makes probabilities.</td></tr><tr><td><b>Loss</b></td><td>A number measuring how wrong the model's guesses are.</td></tr><tr><td><b>Matrix</b></td><td>Grid of numbers; vector×matrix mixes a list into a new list.</td></tr><tr><td><b>Parameter / weight</b></td><td>One learned number inside the model.</td></tr><tr><td><b>Prefill</b></td><td>Processing the whole prompt in parallel before generating.</td></tr><tr><td><b>Prompt injection</b></td><td>Malicious instructions hidden in data the model reads.</td></tr><tr><td><b>Quantization</b></td><td>Storing weights in fewer bits (FP8/INT4) to save memory/speed.</td></tr><tr><td><b>RAG</b></td><td>Retrieval-Augmented Generation: look up documents, then answer.</td></tr><tr><td><b>Replica</b></td><td>A copy of data or a service, kept in sync (eventually).</td></tr><tr><td><b>Sampling</b></td><td>Drawing the next token from the model's probability lottery.</td></tr><tr><td><b>SFT</b></td><td>Supervised fine-tuning on example instruction→answer pairs.</td></tr><tr><td><b>Softmax</b></td><td>Turns scores into probabilities that sum to 1.</td></tr><tr><td><b>Temperature</b></td><td>Sampling knob: low = safe/repetitive, high = creative/risky.</td></tr><tr><td><b>Token</b></td><td>Chunk of text (~¾ word) — the unit models read/write and you pay for.</td></tr><tr><td><b>Token bucket</b></td><td>Rate limiter: spend tokens, bucket refills at a steady rate.</td></tr><tr><td><b>Vector</b></td><td>A list of numbers; in AI, an address in meaning-space.</td></tr></table></section></div>
 </main>
-<footer>Systems in Motion · Built on AWS Amplify · Progress is saved on this device.</footer>
+<footer>❦ Systems in Motion · A North Pole storybook, built on AWS Amplify · Your spellbook—er, toy ledger—is saved on this device. Merry learning. 🎄</footer>
 <script>
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US",{maximumFractionDigits:1});
@@ -835,7 +915,7 @@ function renderProgress(){
     if(done.has(s.dataset.lesson)) s.classList.add("complete");
   });
   const total = document.querySelectorAll(".quiz").length + document.querySelectorAll(".feynman-card").length;
-  $("progressText").textContent = done.size + " / " + total + " checks";
+  $("progressText").textContent = done.size + " / " + total + " badges 🧸";
   $("progressBar").style.width = (done.size/total*100) + "%";
 }
 renderProgress();
@@ -1123,9 +1203,9 @@ if("IntersectionObserver" in window){
 
 
 /* ---------- chapter navigation ---------- */
-const chapters=[["ch-start","🌱 Start"],["ch-1","1 · Prompt Journey"],["ch-2","2 · Build an LLM"],
-["ch-3","3 · Serve on AWS"],["ch-4","4 · RAG & Memory"],["ch-5","5 · Agent Harness"],
-["ch-6","6 · Distributed Core"],["ch-7","7 · Hardening"],["ch-glossary","📖 Glossary"]];
+const chapters=[["ch-start","✉️ Prologue"],["ch-1","I · The Wish Letter"],["ch-2","II · Training the Engine"],
+["ch-3","III · One Night, Every Home"],["ch-4","IV · The Great List"],["ch-5","V · Elf Agents"],
+["ch-6","VI · Many Workshops"],["ch-7","VII · Guarding Christmas"],["ch-glossary","📖 Glossary Grimoire"]];
 $("chapterNav").innerHTML=chapters.map(([id,label])=>
   `<button data-ch="${id}">${label}</button>`).join("");
 function showChapter(id){
@@ -1377,6 +1457,106 @@ document.querySelectorAll(".feynman-card").forEach(card=>{
   };
 });
 
+
+/* ===== North Pole storybook frame ===== */
+(function(){
+  const scenes={
+   "ch-start":{roman:"Prologue",banner:"✉️🦌🎄",story:[
+     "The letter arrived by reindeer post, sealed in red wax, addressed in handwriting that sparkled faintly when you tilted it. <i>\"You have been chosen,\"</i> it read, <i>\"as the newest elf of the North Pole Workshop.\"</i>",
+     "The workshop you are joining is not the one from the picture books. Alongside the wooden benches and the smell of pine and cocoa, there are humming machines that read a million wish letters before breakfast — artificial intelligence, the head elves call it. Santa, who has run this place for longer than anyone can count, has one rule for new elves: <span class=\"guide\">\"Never use a machine you cannot explain.\"</span>",
+     "Your guide is <b>Pippa Hollybrook</b>, Head Elf of the Sorting Hall, who has promised to teach you everything from the very first word. By the final chapter, you will have built the workshop's wish-understanding engine yourself — and know how to run it for every child on Earth, in a single night."]},
+   "ch-1":{roman:"Chapter I",banner:"✉️🧸✨",story:[
+     "Your first morning, Pippa leads you to the Sorting Hall, where a river of wish letters pours through brass chutes. \"Every letter,\" she says, \"takes the same journey: it is read, understood, and answered by the great Toy-Making Engine. Today you follow one letter all the way through.\"",
+     "A small envelope lands in your hands. Inside, in careful pencil: <i>\"Dear Santa, why is the sky blue? Also a kite.\"</i> The Engine cannot read pencil, or English, or hope. It can only do arithmetic — very, very fast arithmetic. So the letter must be transformed, step by step, into numbers.",
+     "\"Watch closely,\" Pippa whispers, as the first chute lights up. \"This journey — letter to numbers to answer — is the whole secret. Everything else in this workshop is built on it.\""]},
+   "ch-2":{roman:"Chapter II",banner:"🧸📚🔨",story:[
+     "The Toy-Making Engine was not born wise. Once, long ago, it guessed nonsense — it answered wish letters with soup recipes and weather reports. It became clever the way you became clever: by practicing on examples, billions of them, and being gently corrected each time.",
+     "This week, Pippa explains, the workshop is training a new Engine, and you are on the crew. You will gather its storybooks, teach it to read, run its practice drills, and save its progress so a blizzard never erases a night's learning.",
+     "\"Anyone can <i>use</i> an engine,\" Pippa says, handing you a very small wrench. \"Elves of this workshop can <i>build</i> one.\""]},
+   "ch-3":{roman:"Chapter III",banner:"🛷🌍🌙",story:[
+     "Here is the workshop's impossible deadline, the one printed on the great clock above the Sorting Hall: <b>every home on Earth, in one night.</b> Two billion chimneys. One sleigh. The old magic handled the flying; the new machines must handle the thinking — answering, sorting, and checking at a scale no team of elves could read by hand.",
+     "Santa himself joins this lesson, cocoa in hand. \"The question is never <i>can it work once</i>,\" he says. \"It is: can it work two billion times, before dawn, without the bill eating the toy budget?\"",
+     "So you will learn where the Engine should live — rented by the letter, hosted in the workshop's own cloud stables, or run on your own humming hardware — and the arithmetic that decides."]},
+   "ch-4":{roman:"Chapter IV",banner:"📜🦌🔍",story:[
+     "Behind a door with three locks sits the most famous book in the world: the Naughty-and-Nice List, with a page for every child — their wishes, their histories, the year of the great crayon incident. The Engine, for all its cleverness, has never read it. It only knows what it was trained on.",
+     "\"An engine that answers without checking the List,\" Pippa says gravely, \"will send a trumpet to a house with a newborn baby.\" So before the Engine answers, an elf must fetch the right pages and lay them open beside the letter.",
+     "That fetching — fast, accurate, and always up to date — is this chapter. The engineers call it RAG. The elves call it <i>checking the List twice</i>."]},
+   "ch-5":{roman:"Chapter V",banner:"🧝🛠️🦌",story:[
+     "Last Christmas, an early Engine was given a hammer and told to build a rocking horse. It wrote a beautiful poem about a rocking horse. It did not build one. Engines, you see, only produce words — it takes a harness of tools, loops, and careful supervision to turn words into deeds.",
+     "This chapter, you build that harness: elf agents that can check the List, reserve toys from the shelves, and book a reindeer — but must ask Santa himself before anything irreversible, and must never book the same reindeer twice, no matter how many times the network hiccups.",
+     "\"Trust,\" Pippa says, \"is not a feeling. It is a design.\""]},
+   "ch-6":{roman:"Chapter VI",banner:"🏔️🌨️🧭",story:[
+     "The North Pole is not one workshop but many — toy shops on three ridges, wrapping halls by the frozen lake, reindeer teams relaying between them. They must agree on one List, one inventory, one truth… even when a blizzard cuts the paths between them for a whole night.",
+     "What should a cut-off workshop do: keep wrapping toys it <i>believes</i> are needed, or stop until the storm clears? There is no answer that is always right — only tradeoffs, chosen on purpose. The old elves carved them into the beams of the Sorting Hall. The engineers gave them names: replication, consensus, queues.",
+     "\"Every system you will ever build,\" Pippa says, watching snow erase the path to the lake, \"is this workshop in a blizzard.\""]},
+   "ch-7":{roman:"Chapter VII",banner:"🔐🎄⭐",story:[
+     "On the last night before Christmas Eve, Pippa walks you past the List's triple-locked door one final time. \"Everything we've built now meets the real world,\" she says. \"Real children, whose pages must stay secret. Real pranksters, who will mail ten thousand fake wishes. And one promise that cannot break: <i>no child gets skipped.</i>\"",
+     "This is the hardening chapter: locks and keys, fair shares of the Engine's attention, promises measured in nines, and defenses against letters that try to trick the Engine into mischief.",
+     "Santa is waiting at the end of it, with your official elf badge — and, if the trials go well, a seat in the sleigh's engineering row."]},
+   "ch-glossary":{roman:"The Reference Shelf",banner:"📖🕯️✨",story:[
+     "Every workshop has a shelf of well-thumbed reference books by the cocoa kettle. This is ours: every word of power used in this story, explained in one plain sentence.",
+     "Come back whenever a term feels fuzzy. Even Pippa checks the Grimoire — she just does it with more confidence."]}
+  };
+  const closings={
+   "ch-1":"The letter is answered, the kite is queued for wrapping, and you understand something most people never learn: the magic was arithmetic all along — which makes it more magical, not less. Pippa nods toward the youngest reindeer, who has been watching with enormous eyes. \"Now,\" she says, \"teach <i>her</i>.\"",
+   "ch-2":"The new Engine blinks awake and correctly predicts its first word. Somewhere, a bell rings. Pippa is already beckoning the young reindeer over: \"If you can explain how it learned, you truly know. Teach her.\"",
+   "ch-3":"Dawn is coming and every chimney is covered — on paper, at least, with the costs counted honestly. Santa raises his cocoa. \"One more test, elf. Explain the night's plan to the reindeer, so she trusts the route.\"",
+   "ch-4":"The List is checked, the trumpet is rerouted to a house that will love it, and the baby sleeps on. \"Teach the reindeer why we check twice,\" Pippa says. \"She carries the pages, after all.\"",
+   "ch-5":"The rocking horse stands finished — built by an agent, approved by Santa, booked exactly once. The young reindeer tilts her head at the harness. \"Go on,\" Pippa smiles. \"Explain how the words became deeds.\"",
+   "ch-6":"The blizzard passes. The workshops reconcile their lists, the duplicate toys become spares, and not one child was skipped. \"Teach her what the storm taught you,\" says Pippa.",
+   "ch-7":"Christmas Eve. The List is secret, the queues are fair, the promise holds. Santa pins the badge to your coat himself. \"Last trial, elf,\" he says, eyes twinkling. \"Teach the reindeer the whole of it — then we fly.\""
+  };
+  Object.entries(scenes).forEach(([id,s])=>{
+    const intro=document.querySelector("#"+id+" .chapter-intro");
+    if(!intro) return;
+    const kicker=intro.querySelector(".kicker");
+    if(kicker) kicker.outerHTML=`<div class="roman">${s.roman}</div><div class="banner" aria-hidden="true">${s.banner}</div>`;
+    const story=document.createElement("div");
+    story.className="story";
+    story.innerHTML=s.story.map(p=>`<p>${p}</p>`).join("");
+    const lede=intro.querySelector(".lede");
+    if(lede) lede.after(story); else intro.appendChild(story);
+  });
+  Object.entries(closings).forEach(([id,text])=>{
+    const card=document.querySelector("#"+id+" .feynman-card");
+    if(!card) return;
+    const beat=document.createElement("div");
+    beat.className="story-beat"; beat.textContent=text;
+    card.before(beat);
+    const h2=card.querySelector("h2");
+    if(h2) h2.textContent="Teach the new reindeer (explain it in your own words)";
+    const ta=card.querySelector(".fey-text");
+    if(ta) ta.placeholder="The young reindeer is listening. Explain it simply, like a story…";
+    const btn=card.querySelector(".fey-check");
+    if(btn) btn.textContent="🦌 Check my teaching";
+  });
+  document.querySelectorAll(".quiz > p:first-child").forEach(p=>{
+    p.textContent=p.textContent.replace(/^Check:\s*/,"");
+  });
+  /* gentle snowfall, performance-safe */
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const cv=document.createElement("canvas"); cv.id="snow"; cv.setAttribute("aria-hidden","true");
+    document.body.appendChild(cv);
+    const ctx=cv.getContext && cv.getContext("2d");
+    if(ctx){
+      let W,H,flakes=[];
+      const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;
+        const n=Math.min(110,Math.floor(W/12));
+        flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,
+          r:.8+Math.random()*2.2,s:.25+Math.random()*.7,ph:Math.random()*6.28}));};
+      resize(); addEventListener("resize",resize);
+      let last=0;
+      const tick=t=>{
+        if(t-last>33){ last=t; ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,250,235,.85)";
+          flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(t/1400+f.ph)*.3;
+            if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}
+            ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.29); ctx.fill(); }); }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+})();
 </script>
 </body>
 </html>

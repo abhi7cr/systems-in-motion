@@ -1,5 +1,7 @@
 # Systems in Motion
 
+A Christmas storybook course: you are the newest elf in Santa's
+AI-modernized North Pole workshop, guided by Head Elf Pippa Hollybrook.
 From zero to building your own LLM and agent harness in production on AWS.
 Interactive, beginner-first (no prior knowledge assumed; every term defined
 on first use), single-file static site. Progress (quizzes + Feynman
