@@ -92,6 +92,19 @@
   .matlabel{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
   .op{font-size:22px;font-weight:800;color:var(--muted)}
   footer{text-align:center;color:var(--muted);padding:0 20px 48px;font-size:14px}
+
+  .machines{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .machine{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+  .machine .mic{font-size:34px;display:block;animation:floaty 3s ease-in-out infinite}
+  .machine .mname{font-weight:800;margin:6px 0 2px}
+  .machine .mjob{color:var(--muted);font-size:14px}
+  .tech-name{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.04em}
+  body.beginner .tech-name{display:none}
+  .journey-dots{display:flex;gap:7px;justify-content:center;margin:10px 0 2px}
+  .journey-dots span{width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid var(--line);transition:all .3s}
+  .journey-dots span.on{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+  .journey-dots span.done{background:var(--good);border-color:var(--good)}
+  .stage .tech-name{margin-top:2px}
   @media(max-width:560px){.bar-row{grid-template-columns:104px 1fr 64px}}
   /* beginner mode + animation */
   .mode-toggle{display:flex;justify-content:center;gap:10px;margin-top:20px}
@@ -481,22 +494,38 @@
 <div class="opts"><button class="opt">Vector</button><button class="opt">Token</button><button class="opt">Server</button></div><p class="why">Tokens are the unit: text is split into tokens, the model predicts the next token, sampling picks one, repeat.</p></div></section></div>
 
 <div class="chapter" id="ch-1"><div class="chapter-intro"><span class="kicker">Chapter 1</span>
-<h2>The Prompt Journey</h2><p class="lede" style="margin:0">Follow one prompt from your keyboard to GPU arithmetic and back — tokenization, embeddings, attention, sampling, and the memory budget that decides how many users share a chip. No term is used before it's defined.</p>
-<div class="build-box">🛠️ <b>After this chapter you can build:</b> Trace any AI request end-to-end, compute its memory/cost envelope, and explain why streaming, batching, and caching work.</div></div><section class="card" data-lesson="prompt-journey">
+<h2>The Wish Letter</h2><p class="lede" style="margin:0">Follow one letter. Seven machines read it and write back.</p>
+<div class="build-box">🛠️ <b>After this chapter:</b> you can explain every machine — simply.</div></div><section class="card" data-lesson="meet-machines">
+  <span class="kicker">Lesson 1.0 · First, meet the machines</span> <span class="done-badge">✓</span>
+  <h2>Meet the workshop machines</h2>
+  <p class="lede">Seven machines. One letter. That's the whole chapter.</p>
+  <div class="machines">
+    <div class="machine"><span class="mic">🚪</span><div class="mname">Sorting Door<span class="tech-name">load balancer + queue</span></div><div class="mjob">Checks the letter, finds a free machine.</div></div>
+    <div class="machine"><span class="mic">✂️</span><div class="mname">Letter-Chopper<span class="tech-name">tokenizer (BPE)</span></div><div class="mjob">Cuts words into chunks.</div></div>
+    <div class="machine"><span class="mic">🗺️</span><div class="mname">Meaning Map<span class="tech-name">embeddings</span></div><div class="mjob">Chunks become meaning arrows.</div></div>
+    <div class="machine"><span class="mic">📖</span><div class="mname">Reading Room<span class="tech-name">prefill · attention</span></div><div class="mjob">Reads the whole letter at once.</div></div>
+    <div class="machine"><span class="mic">📓</span><div class="mname">Notebook<span class="tech-name">KV cache</span></div><div class="mjob">Remembers what it read.</div></div>
+    <div class="machine"><span class="mic">✍️</span><div class="mname">Word Machine<span class="tech-name">decode + sampling</span></div><div class="mjob">Writes the reply, one word at a time.</div></div>
+    <div class="machine"><span class="mic">📬</span><div class="mname">Delivery Tube<span class="tech-name">streaming</span></div><div class="mjob">Sends each word home.</div></div>
+  </div>
+  <p class="lede">Next page: follow one letter through all seven. 🚶</p>
+</section>
+<section class="card" data-lesson="prompt-journey">
   <span class="kicker">Lesson 1.1 · The journey</span> <span class="done-badge">✓ complete</span>
-  <h2>From prompt to GPU: a token's journey</h2>
-  <p class="lede">You hit Enter. Before one word comes back, your text crosses a load balancer, becomes integers, becomes vectors, and survives ~80 layers of matrix multiplication. Walk it step by step.</p>
+  <h2>Follow the letter ✉️</h2>
+  <p class="lede">One stop at a time. Tap Next when ready.</p>
   <div class="sim">
     <div class="row">
       <input id="promptInput" value="Why is the sky blue?" style="flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:11px 16px;color:var(--text);font-size:15px;font-family:inherit">
-      <button id="journeyBtn">▶ Send prompt</button>
-      <button class="ghost" id="stepBtn" disabled>Next step →</button>
+      <button id="journeyBtn">▶ Send the letter</button>
+      <button class="ghost" id="stepBtn" disabled>Next stop →</button>
     </div>
     <div class="packet-track"><div class="packet" id="packet"></div></div>
+    <div class="journey-dots" id="journeyDots" aria-hidden="true"></div>
     <div class="pipe" id="pipe"></div>
-    <div class="verdict stage-detail" id="stageDetail">Press <b>Send prompt</b>, then step through each stage. The numbers are for a ~70B-parameter model — the shape is the same at every scale.</div>
+    <div class="verdict stage-detail" id="stageDetail">Press <b>Send the letter</b>. It stops at every machine. 🚪</div>
+    <div id="journeyCheck"></div>
   </div>
-
 </section>
 <section class="card" data-lesson="matmul">
   <span class="kicker">Lesson 1.1b · The one operation</span> <span class="done-badge">✓</span>
@@ -3002,6 +3031,137 @@ $("badgeBtn").onclick=openBadges;
 
 save();renderHud();checkBadges();
 window.__game={state:()=>G,gainXP,openMap,openBadges,levelOf};
+})();
+</script>
+
+
+<script>
+/* ===== Ch1 plain-language journey: meet machines first, one stop at a time ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const STOPS=[
+   {ic:"🚪",name:"Sorting Door",tech:"load balancer + queue",
+    line:"Your letter arrives. The Door checks it and finds a free machine. Busy? It waits in line."},
+   {ic:"✂️",name:"Letter-Chopper",tech:"tokenizer (BPE = Byte Pair Encoding)",
+    line:"Words are cut into chunks. Each chunk gets a number. The machine reads numbers, not letters."},
+   {ic:"🗺️",name:"Meaning Map",tech:"embeddings",
+    line:"Each number becomes an arrow. Similar meanings point the same way. “King” and “queen” sit close."},
+   {ic:"📖",name:"Reading Room",tech:"prefill · attention",
+    line:"The whole letter is read at once. Every word looks at the others: who matters to whom?"},
+   {ic:"📓",name:"Notebook",tech:"KV cache (Key/Value memory notes)",
+    line:"Notes are kept, so nothing is re-read. Longer letters fill more notebook pages."},
+   {ic:"✍️",name:"Word Machine",tech:"decode + sampling",
+    line:"Now it writes back — one word at a time. Each word is a best guess, then it guesses again."},
+   {ic:"📬",name:"Delivery Tube",tech:"streaming",
+    line:"Each word flies home the moment it's written. You read word one while word fifty is still cooking."}
+  ];
+  const CHECKS={
+    1:{q:"🔮 Quick check: the Chopper turns words into…?",
+       opts:["Pictures","Chunks with numbers","Smaller letters"],ans:1,
+       why:"Chunks + numbers. That's all the machine ever sees."},
+    4:{q:"🔮 Quick check: why keep a Notebook?",
+       opts:["To re-read everything","So nothing is read twice","For decoration"],ans:1,
+       why:"Notes save re-reading. That's what makes replies fast."},
+    6:{q:"🎄 Final check: why do words arrive one by one?",
+       opts:["Slow internet","Each word is written, then sent","Santa types slowly"],ans:1,
+       why:"Written one at a time, sent one at a time. That's streaming."}
+  };
+  const pipe=$("pipe"),detail=$("stageDetail"),dots=$("journeyDots"),
+        sendBtn=$("journeyBtn"),nextBtn=$("stepBtn"),checkBox=$("journeyCheck");
+  if(!pipe||!detail||!sendBtn||!nextBtn)return;
+  pipe.innerHTML=STOPS.map((s,i)=>
+    `<div class="stage" id="stage${i}"><span class="ic">${s.ic}</span>${s.name}<span class="tech-name">${s.tech}</span></div>`).join("");
+  if(dots)dots.innerHTML=STOPS.map(()=>"<span></span>").join("");
+  let idx=-1,checkPending=false;
+  function paint(){
+    STOPS.forEach((s,j)=>{
+      const el=$("stage"+j);
+      if(el){el.classList.toggle("active",j===idx);el.classList.toggle("done",j<idx);}
+    });
+    if(dots)[...dots.children].forEach((d,j)=>{
+      d.classList.toggle("on",j===idx);d.classList.toggle("done",j<idx);});
+  }
+  function showCheck(i){
+    const c=CHECKS[i]; if(!c||!checkBox)return;
+    checkPending=true; nextBtn.disabled=true;
+    checkBox.innerHTML=`<div class="predict"><p>${c.q}</p><div class="opts">`+
+      c.opts.map((o,k)=>`<button class="predict-opt" data-k="${k}">${o}</button>`).join("")+
+      `</div><p class="predict-why">${c.why}</p></div>`;
+    checkBox.querySelectorAll(".predict-opt").forEach(b=>b.onclick=()=>{
+      const right=+b.dataset.k===c.ans;
+      b.classList.add(right?"right":"wrong");
+      if(!right)checkBox.querySelectorAll(".predict-opt")[c.ans].classList.add("right");
+      checkBox.querySelector(".predict-why").style.display="block";
+      checkPending=false;
+      nextBtn.disabled = idx>=STOPS.length-1;
+      if(idx>=STOPS.length-1)nextBtn.textContent="✓ Letter delivered!";
+    });
+  }
+  function show(i){
+    idx=i; paint();
+    const s=STOPS[i];
+    let extra="";
+    if(i===1){
+      const words=($("promptInput")?.value||"").trim().split(/\s+/).filter(Boolean);
+      if(words.length)extra=`<div class="nums">your letter: ${words.map(w=>"“"+w+"”").join(" ✂️ ")}</div>`;
+    }
+    detail.innerHTML=`<h3>${s.ic} Stop ${i+1} of 7 · ${s.name}</h3><p>${s.line}</p>`+
+      `<span class="tech-name">Head Elf name: ${s.tech}</span>${extra}`;
+    if(checkBox)checkBox.innerHTML="";
+    nextBtn.disabled=false;
+    nextBtn.textContent=i>=STOPS.length-1?"✓ Letter delivered!":"Next stop →";
+    if(CHECKS[i])showCheck(i);
+    else if(i>=STOPS.length-1)nextBtn.disabled=true;
+  }
+  sendBtn.onclick=()=>{
+    const p=$("packet");
+    if(p){p.classList.remove("go");void p.offsetWidth;p.classList.add("go");}
+    sendBtn.textContent="↺ Send it again";
+    show(0);
+  };
+  nextBtn.onclick=()=>{ if(!checkPending&&idx<STOPS.length-1)show(idx+1); };
+  detail.innerHTML="Press <b>Send the letter</b>. It stops at every machine. 🚪";
+  paint();
+
+  /* ---- plain introductions before each Ch1 interactive ---- */
+  const card=n=>document.querySelector(`section.card[data-lesson="${n}"]`);
+  const intro=(n,html)=>{
+    const c=card(n); if(!c||c.querySelector(".meet-first"))return;
+    const d=document.createElement("div");d.className="eli5 meet-first";d.innerHTML=html;
+    const sim=c.querySelector(".sim,figure.diagram");
+    if(sim)sim.before(d); else c.appendChild(d);
+  };
+  intro("matmul","🌱 <b>First, meet the only trick:</b> multiply pairs of numbers, add them up. Billions of times. That's most of the magic.");
+  intro("embeddings","🌱 <b>First, meet the Meaning Map:</b> every chunk gets an arrow. Close arrows = close meanings. Try two words:");
+  intro("attention","🌱 <b>First, meet word-listening:</b> each word chooses which earlier words to listen to. Pick a word, see its choices light up:");
+  intro("sampling","🌱 <b>First, meet the word lottery:</b> the machine gives odds for the next word, then draws one. Drag the dials, draw:");
+  intro("kvcache","🌱 <b>First, meet the Notebook:</b> longer chats need bigger notebooks. Bigger notebooks, fewer elves fit. Slide and see:");
+
+  /* ---- plain names for Ch1 headings/labels (New Elf first) ---- */
+  const setH=(n,t)=>{const c=card(n);const h2=c&&c.querySelector("h2");if(h2)h2.textContent=t;};
+  setH("matmul","Multiply, add, repeat");
+  setH("embeddings","The Meaning Map");
+  setH("attention","Words listening to words");
+  setH("sampling","The word lottery");
+  setH("kvcache","The Notebook: how many fit?");
+  const mm=card("matmul");
+  if(mm){
+    const lab=mm.querySelector('label');
+    if(lab&&lab.childNodes[0])lab.childNodes[0].textContent="Number size (float = decimal number) ";
+    const ks=mm.querySelectorAll(".stat .k");
+    if(ks[0])ks[0].textContent="model size";
+  }
+  const kv=card("kvcache");
+  if(kv)kv.querySelectorAll(".ctl label").forEach(l=>{
+    if(l.childNodes[0])l.childNodes[0].textContent=l.childNodes[0].textContent
+      .replace("Layers","Reading rounds (layers)")
+      .replace("KV heads (GQA)","Notebook columns (KV heads)")
+      .replace("Vector slice size","Arrow slice size")
+      .replace("Chat length (tokens)","Chat length (chunks)");
+  });
+  const at=card("attention");
+  if(at){const s=at.querySelector(".sim .row span");
+    if(s)s.textContent="Word doing the listening:";}
 })();
 </script>
 
