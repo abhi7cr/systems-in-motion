@@ -497,8 +497,11 @@
     <div class="verdict stage-detail" id="stageDetail">Press <b>Send prompt</b>, then step through each stage. The numbers are for a ~70B-parameter model — the shape is the same at every scale.</div>
   </div>
 
-  <h3 style="margin:24px 0 6px">The atom of it all: matrix multiplication</h3>
-  <p class="lede">Every stage above is mostly this one operation, billions of times: rows × columns, multiply-and-add. Watch one output cell get computed — then imagine it at 8,192 × 8,192, in 16-bit floats, on tensor cores.</p>
+</section>
+<section class="card" data-lesson="matmul">
+  <span class="kicker">Lesson 1.1b · The one operation</span> <span class="done-badge">✓</span>
+  <h2>Matrix multiplication: multiply, add, repeat</h2>
+  <p class="lede">Almost everything is this one operation, billions of times.</p>
   <div class="sim">
     <div class="matwrap">
       <div><div class="mat" id="matA" style="grid-template-columns:repeat(3,34px)"></div><div class="matlabel">activations X<br>(your tokens)</div></div>
@@ -530,30 +533,55 @@
       <button class="opt">The expensive part is reading weights from memory; one read serves the whole batch</button>
       <button class="opt">Users' tokens are identical, so they're computed once</button>
     </div>
-    <p class="why">Decode is bandwidth-bound: weights stream from HBM once per token-step regardless of batch size, so 32 sequences ride the same read. Prefill (reading your prompt) is the opposite — compute-bound — which is why prompt caching and chunked prefill exist.</p>
+    <p class="why">Decode is bandwidth-bound: weights stream from fast chip memory (HBM) once per token-step regardless of batch size, so 32 sequences ride the same read. Prefill (reading your prompt) is the opposite — compute-bound — which is why prompt caching and chunked prefill exist.</p>
   </div>
 </section>
 <section class="card" data-lesson="bpe">
-<span class="kicker">Lesson 1.2 · Tokenization, for real</span> <span class="done-badge">✓ complete</span>
-<h2>BPE: how text becomes tokens</h2>
-<div class="eli5">🌱 <b>Think of learning shorthand.</b> First you write every letter. Then you notice "th" appears constantly, so you invent one symbol for it. Then "the". Then " the ". Byte-Pair Encoding (BPE) is exactly that: repeatedly merge the most common neighboring pair into a new token.</div>
-<p class="deep"><b>Mechanism.</b> Start with a vocabulary (the set of allowed tokens) containing every byte. Count adjacent pairs in a huge text corpus (a big collection of text). Merge the most frequent pair into a new token, add it to the vocabulary, repeat ~100,000 times. Frequent words end up as single tokens; rare words split into pieces; nothing is ever "unknown" because bytes are the fallback.</p>
+<span class="kicker">Lesson 1.2 · Letter-chunking</span> <span class="done-badge">✓</span>
+<h2>Letter-chunking (BPE = Byte Pair Encoding)</h2>
+<div class="eli5">🌱 <b>BPE = the machine learns common letter chunks.</b></div>
+<figure class="diagram" aria-label="Letters merge into common chunks">
+<svg viewBox="0 0 640 150" role="img">
+  <g font-family="Georgia,serif" font-size="20" text-anchor="middle">
+    <g fill="#f5ecd7">
+      <rect x="70" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="91" y="47">t</text>
+      <rect x="120" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="141" y="47">h</text>
+      <rect x="170" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="191" y="47">e</text>
+      <rect x="250" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="271" y="47">i</text>
+      <rect x="300" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="321" y="47">n</text>
+      <rect x="350" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="371" y="47">g</text>
+      <rect x="430" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="451" y="47">u</text>
+      <rect x="480" y="18" width="42" height="42" rx="9" fill="#173d2b" stroke="#e8b64c"/><text x="501" y="47">n</text>
+    </g>
+    <text x="320" y="88" fill="#7fd8a4" font-size="22">↓ frequent pairs merge ↓</text>
+    <g fill="#10281d" font-weight="bold">
+      <rect class="dg-pulse" x="82" y="100" width="118" height="42" rx="9" fill="#e8b64c"/><text x="141" y="129">the</text>
+      <rect class="dg-pulse" style="animation-delay:.4s" x="262" y="100" width="118" height="42" rx="9" fill="#e8b64c"/><text x="321" y="129">ing</text>
+      <rect class="dg-pulse" style="animation-delay:.8s" x="422" y="100" width="118" height="42" rx="9" fill="#e8b64c"/><text x="481" y="129">un-</text>
+    </g>
+  </g>
+</svg>
+<figcaption>Letters → common chunks → tokens.</figcaption>
+</figure>
 <div class="sim">
-<p style="margin:0;color:var(--muted)">Corpus: <code>low lower lowest low low lower</code> — step through the merges BPE would learn.</p>
+<p style="margin:0;color:var(--muted)">Try it: <code>low lower lowest low low lower</code></p>
 <div class="tokrow" id="bpeRow"></div>
 <div class="row"><button id="bpeBtn">▶ Next merge</button>
 <button class="ghost" id="bpeReset">Reset</button>
 <span id="bpeInfo" style="color:var(--muted)"></span></div>
-<div class="verdict">Real tokenizers (GPT-4's cl100k, Llama's) do this at ~100k–256k merges over terabytes. Consequences you will feel in production: <b>you pay per token</b>, non-English text often costs 2–4× more tokens, and the model genuinely cannot see letters inside a token.</div>
 </div>
+<details class="readmore"><summary>📖 More</summary>
+<p><b>How it learns.</b> Start with every byte (the smallest unit of text data) as a token — a chunk the model can read. Count neighboring pairs in a huge pile of text. Merge the most frequent pair into a new token. Repeat ~100,000 times. Frequent words become one token; rare words split into pieces; nothing is ever "unknown," because bytes are the fallback.</p>
+<p>Real tokenizers do this at ~100k–256k merges. Consequences: <b>you pay per token</b>, non-English text often costs 2–4× more tokens, and the model cannot see letters inside a token.</p>
 <pre><span class="cm"># The whole BPE training algorithm, honestly:</span>
 vocab = list_of_all_bytes()
 <span class="kw">for</span> merge <span class="kw">in</span> range(100_000):
     pair = most_frequent_adjacent_pair(corpus)
     corpus = merge_everywhere(corpus, pair)
     vocab.append(pair)   <span class="cm"># new token born</span></pre>
-<div class="quiz" data-answer="1"><p>Check: Why can a BPE tokenizer encode any text at all, even emoji it never saw in training?</p>
-<div class="opts"><button class="opt">It guesses from context</button><button class="opt">Every byte is in the vocabulary, so worst case it spells text byte by byte</button><button class="opt">It skips characters it doesn't know</button></div><p class="why">Bytes are the floor: any text is bytes, so encoding always succeeds — it just costs more tokens for rare content. That's also why some languages are more expensive per word.</p></div>
+</details>
+<div class="quiz" data-answer="1"><p>🎄 Elf Trial: Why can it encode any emoji?</p>
+<div class="opts"><button class="opt">It guesses from context</button><button class="opt">Every byte is a token, so worst case it spells byte by byte</button><button class="opt">It skips characters it doesn't know</button></div><p class="why">Bytes are the floor: any text is bytes, so encoding always succeeds.</p></div>
 </section>
 
 <section class="card" data-lesson="embeddings">
@@ -1271,7 +1299,7 @@ const stages=[
   body:"A tokenizer (BPE) chops your text into sub-word pieces and maps each to an integer ID from a fixed vocabulary. The model never sees letters — only these IDs. 'Tokenization' is also why models are bad at counting letters in a word.",
   nums:"vocab ≈ 128k–256k IDs · ~4 chars/token in English"},
  {ic:"🧭",name:"Embed",title:"3 · Embedding lookup: IDs → vectors",
-  body:"Each token ID looks up a row in the embedding matrix: a vector of ~8,192 floats that encodes the token's meaning-in-context potential. Position information is folded in (RoPE rotates pairs of dimensions by an angle that depends on position).",
+  body:"Each token ID looks up a row in the embedding matrix: a vector of ~8,192 floats that encodes the token's meaning-in-context potential. Position information is folded in (rotary position encoding, RoPE, rotates pairs of dimensions by position).",
   nums:"embedding table: 128k × 8,192 floats ≈ 2 GB at BF16"},
  {ic:"🧱",name:"Prefill",title:"4 · Prefill: all prompt tokens at once",
   body:"Your whole prompt runs through ~80 transformer layers in parallel. Each layer: attention (tokens look at each other via Q·Kᵀ matrix multiplies, softmax, then mix values) and a feed-forward network (two big matmuls with a nonlinearity between). This phase is compute-bound — tensor cores at full tilt.",
@@ -1280,7 +1308,7 @@ const stages=[
   body:"Attention needs every previous token's Key and Value vectors. Recomputing them per new token would be quadratic pain, so they're cached in GPU memory — the KV cache. It's the memory hog that limits how many users share one GPU, and the thing prompt caching (Lesson 6) reuses across requests.",
   nums:"KV per token ≈ 80 layers × 2 × 8,192 × 2 bytes ≈ 2.6 MB/token (before GQA savings)"},
  {ic:"🔁",name:"Decode",title:"6 · Decode: one token at a time",
-  body:"Now the loop: run the single newest token through all 80 layers, attending over the KV cache, producing logits over the whole vocabulary. Sample one token (temperature, top-p), append it, repeat. Each step streams all 140 GB of weights from HBM — bandwidth-bound, which is why batching is nearly free.",
+  body:"Now the loop: run the single newest token through all 80 layers, attending over the KV cache, producing logits over the whole vocabulary. Sample one token (temperature, top-p), append it, repeat. Each step streams all 140 GB of weights from fast chip memory (HBM) — bandwidth-bound, which is why batching is nearly free.",
   nums:"~30–80 tokens/sec/user · weights read per token ≈ full model size"},
  {ic:"📡",name:"Stream",title:"7 · Detokenize & stream back",
   body:"Token IDs become text fragments, streamed over the connection as they're sampled (server-sent events). You read word one while word fifty is still being computed. If the replica dies mid-stream, the request retries elsewhere — and unless generation is checkpointed, it starts over. Idempotency, again.",
@@ -1419,11 +1447,11 @@ if(location.hash && document.querySelector(location.hash+".chapter"))
 
 /* ---------- BPE demo ---------- */
 const bpeSteps=[
- {toks:["l","o","w","_","l","o","w","e","r","_","l","o","w","e","s","t","_","l","o","w","_","l","o","w","e","r"],info:"Start: single characters. Most frequent pair: 'l'+'o' (6×)."},
- {toks:["lo","w","_","lo","w","e","r","_","lo","w","e","s","t","_","lo","w","_","lo","w","e","r"],merge:"lo",info:"Merged l+o → 'lo'. Next most frequent: 'lo'+'w' (6×)."},
- {toks:["low","_","low","e","r","_","low","e","s","t","_","low","_","low","e","r"],merge:"low",info:"Merged lo+w → 'low'. Next: 'e'+'r' (2×) vs 'low'+'_' (2×) — tie, pick 'er'."},
- {toks:["low","_","low","er","_","low","e","s","t","_","low","_","low","er"],merge:"er",info:"Merged e+r → 'er'. Next: 'low'+'er' (2×)."},
- {toks:["low","_","lower","_","low","e","s","t","_","low","_","lower"],merge:"lower",info:"Merged low+er → 'lower'. 'lowest' still splits: low+e+s+t. More merges would fix that — real tokenizers run ~100k of these."},
+ {toks:["l","o","w","_","l","o","w","e","r","_","l","o","w","e","s","t","_","l","o","w","_","l","o","w","e","r"],info:"Single letters. Commonest pair: l+o (6×)."},
+ {toks:["lo","w","_","lo","w","e","r","_","lo","w","e","s","t","_","lo","w","_","lo","w","e","r"],merge:"lo",info:"l+o → lo. Next: lo+w (6×)."},
+ {toks:["low","_","low","e","r","_","low","e","s","t","_","low","_","low","e","r"],merge:"low",info:"lo+w → low. Next: e+r."},
+ {toks:["low","_","low","er","_","low","e","s","t","_","low","_","low","er"],merge:"er",info:"e+r → er. Next: low+er."},
+ {toks:["low","_","lower","_","low","e","s","t","_","low","_","lower"],merge:"lower",info:"low+er → lower. Real tokenizers: ~100k merges."},
 ];
 let bpeIdx=0;
 function paintBpe(){
@@ -1526,7 +1554,7 @@ function kvCalc(){
   $("kvUsers").textContent=users.toLocaleString();
   $("kvVerdict").innerHTML= free<=0
     ? "<b>Weights alone don't fit</b> in 160 GB — quantize (Lesson 1.1 precision explorer) or add GPUs (tensor parallelism: split each matrix across chips)."
-    : `<b>${users.toLocaleString()} concurrent users</b> at ${ctx.toLocaleString()} tokens each. Halve context or KV heads (GQA) and concurrency roughly doubles — capacity planning is this arithmetic plus headroom.`;
+    : `<b>${users.toLocaleString()} concurrent users</b> at ${ctx.toLocaleString()} tokens each. Halve chat length or memory-note heads and users roughly double.`;
 }
 ["kvLayers","kvHeads","kvDim","kvCtx","kvWeights"].forEach(id=>$(id).oninput=kvCalc);kvCalc();
 
@@ -2255,6 +2283,228 @@ document.querySelectorAll(".feynman-card").forEach(card=>{
   });
   const note=document.querySelector("#tocPage p");
   if(note) note.innerHTML="<b>“Never use a machine you cannot explain.”</b>";
+})();
+</script>
+
+<script>
+/* ===== Verbosity cut + acronym expansion (New Elf first) ===== */
+(function(){
+  const mk=()=>{const d=document.createElement("details");d.className="readmore";
+    const s=document.createElement("summary");s.textContent="📖 More";d.appendChild(s);return d;};
+  const words=t=>t.replace(/\s+/g," ").trim().split(" ").filter(Boolean).length;
+
+  /* 1. title pages: story leads; intro lede + build box collapse */
+  document.querySelectorAll(".title-page .chapter-intro").forEach(intro=>{
+    const lede=intro.querySelector(":scope > .lede");
+    const build=intro.querySelector(":scope > .build-box");
+    if(lede||build){
+      const d=mk(); (lede||build).before(d);
+      if(lede)d.appendChild(lede); if(build)d.appendChild(build);
+    }
+  });
+
+  /* 2. badges + kickers: shorter */
+  document.querySelectorAll(".done-badge").forEach(b=>b.textContent="✓");
+
+  /* 3. specific visible-text trims (depth moved, not deleted, where noted) */
+  const card=n=>document.querySelector(`section.card[data-lesson="${n}"]`);
+  const setText=(el,t)=>{if(el)el.textContent=t;};
+  const collapse=(el)=>{if(!el)return;const d=mk();el.before(d);d.appendChild(el);};
+
+  /* prompt journey page */
+  (()=>{const c=card("prompt-journey");if(!c)return;
+    setText(c.querySelector(":scope > .lede"),"Hit Enter. Watch the letter travel.");
+    const eli5=c.querySelector(".eli5"); if(eli5)eli5.remove();
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: Why stream the answer?");
+  })();
+  /* matmul page */
+  (()=>{const c=card("matmul");if(!c)return;
+    const labels=c.querySelectorAll(".matlabel");
+    if(labels[0])labels[0].innerHTML="your tokens";
+    if(labels[1])labels[1].innerHTML="the model";
+    if(labels[2])labels[2].innerHTML="output";
+    const ks=c.querySelectorAll(".stat .k");
+    if(ks[0])ks[0].textContent="model size";
+    if(ks[1])ks[1].textContent="speed";
+    if(ks[2])ks[2].closest(".stat").style.display="none";
+    const v=c.querySelector(".verdict");
+    if(v){const d=mk();v.before(d);const p=document.createElement("p");
+      p.innerHTML=v.innerHTML;d.appendChild(p);
+      const short=document.createElement("div");short.className="verdict";
+      short.innerHTML="One token = reading <b>every weight</b>. Batching shares that read.";
+      d.before(short);v.remove();}
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: Why does batching 32 users barely slow each?");
+  })();
+  /* attention / kvcache / cost / replication / cap */
+  (()=>{const c=card("attention");if(!c)return;
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: What does softmax do?");
+  })();
+  (()=>{const c=card("kvcache");if(!c)return;
+    setText(c.querySelector("h2"),"Memory notes: how many users fit?");
+    c.querySelectorAll(".ctl label").forEach(l=>{
+      l.childNodes[0].textContent=l.childNodes[0].textContent
+        .replace("Context per user (tokens)","Chat length (tokens)")
+        .replace("Model weights on GPU (GB)","Model size (GB)")
+        .replace("Head dimension","Vector slice size");});
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: Double the chat length — users fit?");
+  })();
+  (()=>{const c=card("cost-calc");if(!c)return;
+    const v=c.querySelector(".verdict");
+    if(v&&words(v.textContent)>16){const d=mk();v.before(d);d.appendChild(v);}
+    c.querySelectorAll(".ctl label").forEach(l=>{
+      l.childNodes[0].textContent=l.childNodes[0].textContent
+        .replace("Tokens per request (in+out)","Tokens / request")
+        .replace("API price ($ / 1M tokens, blended)","API price ($/1M tokens)")
+        .replace("GPU instance ($/hour, e.g. 1×H100)","Own chip ($/hour)")
+        .replace("Self-host throughput (tokens/sec sustained)","Own speed (tokens/sec)");});
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: What erases the self-host win?");
+  })();
+  ["replication","cap"].forEach(n=>{const c=card(n);if(!c)return;
+    const lede=c.querySelector(":scope > .lede");
+    if(lede&&words(lede.textContent)>12){
+      const d=mk();lede.after(d);const p=document.createElement("p");
+      p.textContent=lede.textContent;d.appendChild(p);
+      lede.textContent=n==="cap"?"The network splits. Choose: answer, or refuse?"
+                               :"Three copies. They agree — eventually.";
+    }
+    const v=c.querySelector(".verdict");
+    if(v&&words(v.textContent)>16){const d=mk();v.before(d);d.appendChild(v);}
+  });
+
+  /* 4. generic: long verdicts + long eli5 collapse/shorten */
+  document.querySelectorAll(".page section.card .verdict").forEach(v=>{
+    if(v.id||v.querySelector("button"))return;
+    if(words(v.textContent)>22){const d=mk();v.before(d);d.appendChild(v);}
+  });
+  document.querySelectorAll(".eli5").forEach(e=>{
+    const t=e.textContent.replace(/^🌱\s*/,"");
+    if(words(t)>22){
+      const first=t.split(/(?<=[.!?])\s/)[0];
+      const d=mk();e.after(d);const p=document.createElement("p");
+      p.textContent=t;d.appendChild(p);
+      e.innerHTML="🌱 "+first;
+    }
+  });
+  /* diagram captions: keep, but drop if eli5 already there and caption long */
+  document.querySelectorAll(".diagram figcaption").forEach(c=>{
+    if(words(c.textContent)>14)c.textContent=c.textContent.split(/(?<=[.!?])\s/)[0];
+  });
+
+
+  /* 6. worst-page trims */
+  const dropCaption=n=>{const c=card(n);const f=c&&c.querySelector(".diagram figcaption");if(f)f.remove();};
+  ["bpe","kvcache","pretraining","cap"].forEach(dropCaption);
+  (()=>{const c=card("bpe");if(!c)return;
+    setText(c.querySelector(".kicker"),"1.2 · Letter-chunking");
+    const e=c.querySelector(".eli5"); if(e)e.innerHTML="🌱 <b>The machine learns common letter chunks.</b>";
+    const t=c.querySelector(".sim p"); if(t)t.innerHTML="<code>low lower lowest low low lower</code>";
+  })();
+  (()=>{const c=card("attention");if(!c)return;
+    collapse(c.querySelector("#attnLog"));
+    const v=c.querySelector(".verdict"); if(v)collapse(v);
+    const e=c.querySelector(".eli5");
+    if(e)e.innerHTML="🌱 <b>“It was tired” — it = the animal.</b> Attention makes that link.";
+  })();
+  (()=>{const c=card("kvcache");if(!c)return;
+    const e=c.querySelector(".eli5");
+    if(e)e.innerHTML="🌱 <b>A whiteboard per conversation.</b> Longer chat, bigger board.";
+    const ks=c.querySelectorAll(".stat .k");
+    if(ks[0])ks[0].textContent="per token";
+    if(ks[1])ks[1].textContent="per user";
+    if(ks[2])ks[2].textContent="users fit";
+  })();
+  (()=>{const c=card("pretraining");if(!c)return;
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: Loss spikes to NaN. First suspects?");
+    c.querySelectorAll(".stat .k").forEach(k=>{
+      k.textContent=k.textContent.replace("training math operations (FLOPs) (≈6·N·D)","math operations")
+        .replace("days on 64× H100 chip @40% chip utilization (MFU)","days on 64 chips")
+        .replace("tokens per param","tokens / parameter");});
+  })();
+  (()=>{const c=card("cap");if(!c)return;
+    setText(c.querySelector("h2"),"When the network splits");
+    const v=c.querySelector(".verdict"); if(v)collapse(v);
+    setText(c.querySelector(".quiz > p"),"🎄 Elf Trial: Stale answers during a split = ?");
+  })();
+
+  /* 5. acronym expansion at first use on each page (plain name first) */
+  const ACR=[
+    ["BPE","letter-chunking (BPE = Byte Pair Encoding)"],
+    ["KV","memory notes (KV = Key/Value)"],
+    ["GPU","graphics chip (GPU)"],
+    ["API","asking-format (API)"],
+    ["LLM","large language model (LLM)"],
+    ["RAG","look-it-up-first (RAG = Retrieval-Augmented Generation)"],
+    ["ANN","approximate nearest neighbors (ANN)"],
+    ["HNSW","layered graph index (HNSW)"],
+    ["BM25","keyword scoring (BM25)"],
+    ["SLO","service promise (SLO)"],
+    ["SFT","supervised fine-tuning (SFT)"],
+    ["DPO","preference tuning (DPO)"],
+    ["RLHF","human-feedback training (RLHF)"],
+    ["FLOPs","math operations (FLOPs)"],
+    ["TTFT","time to first token (TTFT)"],
+    ["GQA","grouped-query attention (GQA)"],
+    ["RoPE","rotary position encoding (RoPE)"],
+    ["LB","load balancer (LB)"],
+    ["HBM","fast chip memory (HBM)"],
+    ["MFU","chip utilization (MFU)"],
+    ["MMLU","knowledge exam (MMLU)"],
+    ["DSQL","Aurora DSQL database"],
+    ["SSE","server-sent events (SSE)"],
+    ["SEO","search-engine spam (SEO)"],
+    ["PII","personal data (PII)"],
+    ["CAP","consistency/availability tradeoff (CAP)"],
+    ["AWS","Amazon Web Services (AWS)"],
+    ["EC2","rented Amazon computers (EC2)"],
+    ["S3","Amazon file storage (S3)"],
+    ["HTTP","web request format (HTTP)"],
+    ["JSON","structured text (JSON)"],
+    ["CPU","regular processor (CPU)"],
+    ["CI","automated tests (CI)"],
+    ["UX","user experience (UX)"],
+    ["AI","artificial intelligence (AI)"],
+    ["ID","identifier (ID)"],
+    ["GB","gigabytes (GB)"],
+    ["BF16","16-bit floats (BF16)"],
+    ["FP32","32-bit floats (FP32)"],
+    ["FP8","8-bit floats (FP8)"],
+    ["INT4","4-bit numbers (INT4)"],
+    ["H100","H100 chip"],
+  ];
+  const skipSel="details,pre,code,script,style,textarea,select,input,.quiz .opts,.quiz .why,.fey-model,.fey-rubric";
+  function textNodes(root,includeCollapsed){
+    const out=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let n;while(n=w.nextNode()){
+      const p=n.parentElement;if(!p)continue;
+      if(p.closest("script,style,pre,code,textarea,select,input"))continue;
+      if(!includeCollapsed&&p.closest(skipSel))continue;
+      if(includeCollapsed&&!p.closest(skipSel))continue;
+      out.push(n);
+    }return out;
+  }
+  document.querySelectorAll(".page").forEach(page=>{
+    if(page.querySelector("table")&&page.textContent.includes("Glossary"))return;
+    ACR.forEach(([acr,repl])=>{
+      const pageText=page.textContent;
+      const firstIdx=pageText.search(new RegExp("\\b"+acr+"s?\\b"));
+      if(firstIdx>=0&&new RegExp("\\("+acr+"\\b|"+acr+"\\s*=").test(pageText.slice(Math.max(0,firstIdx-2),firstIdx+40)))return;
+      const re=new RegExp("\\b"+acr+"(s?)\\b");
+      for(const collapsed of [false,true]){
+        let done=false;
+        for(const node of textNodes(page,collapsed)){
+          const m=node.nodeValue.match(re);
+          if(m){
+            node.nodeValue=node.nodeValue.replace(re,m[1]?repl.replace(/\)$/,"s)"):repl);
+            done=true;break;
+          }
+        }
+      }
+    });
+  });
+
+  /* technical mode: open collapsed depth */
+  if(!document.body.classList.contains("beginner"))
+    document.querySelectorAll("details.readmore").forEach(d=>d.open=true);
 })();
 </script>
 
