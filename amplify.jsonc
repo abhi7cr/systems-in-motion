@@ -1,0 +1,16 @@
+{
+  "name": "systems-in-motion",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "public"
+  },
+  "spa_fallback": "/index.html"
+  // No backend block yet: lessons, simulations, and progress all run
+  // client-side (progress in localStorage). Add a backend block later
+  // for accounts, synced progress, and leaderboards.
+}

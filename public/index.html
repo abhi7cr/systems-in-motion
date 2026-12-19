@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems in Motion — Distributed Systems in the Age of AI</title>
+<meta name="description" content="Learn distributed systems interactively: replication, consensus, queues, caching — and how AI workloads change every tradeoff.">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a30; --panel2:#0f1628; --line:#24304f;
+    --text:#e8ecf7; --muted:#9aa7c7; --accent:#ffb454; --accent2:#5eead4;
+    --bad:#fb7185; --good:#4ade80; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:ui-rounded,"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55}
+  a{color:var(--accent2)}
+  header{padding:56px 20px 8px;text-align:center}
+  header h1{font-size:clamp(30px,6vw,52px);margin:0 0 8px;letter-spacing:-.5px}
+  header h1 .hl{color:var(--accent)}
+  header p{color:var(--muted);max-width:640px;margin:0 auto;font-size:17px}
+  .progress-wrap{max-width:760px;margin:26px auto 0;padding:0 20px}
+  .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:6px}
+  .progress{height:10px;background:var(--panel);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+  main{max-width:860px;margin:0 auto;padding:28px 20px 80px;display:grid;gap:22px}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .kicker{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  h2{margin:6px 0 8px;font-size:26px}
+  .lede{color:var(--muted);margin:0 0 18px}
+  .sim{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .controls{display:grid;gap:14px;margin-bottom:16px}
+  .ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:4px}
+  .ctl label b{color:var(--text)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat .v{font-size:24px;font-weight:800}
+  .stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:#1a2340;border:1px solid var(--line);font-size:15px}
+  .verdict b{color:var(--accent)}
+  .nodes{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+  .node{flex:1;min-width:130px;text-align:center;padding:16px 8px;border-radius:12px;
+    background:var(--panel);border:2px solid var(--line);transition:border-color .3s,opacity .3s}
+  .node .name{font-weight:800}
+  .node .val{font-size:28px;font-weight:800;margin:6px 0}
+  .node .sub{font-size:12px;color:var(--muted)}
+  .node.stale{border-color:var(--bad)} .node.fresh{border-color:var(--good)}
+  .node.down{opacity:.35}
+  button{background:var(--accent);color:#1a1206;border:0;border-radius:99px;
+    padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:active{transform:scale(.98)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .quiz{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+  .quiz p{margin:0 0 10px;font-weight:700}
+  .quiz .opts{display:grid;gap:8px}
+  .quiz .opt{text-align:left;background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600}
+  .quiz .opt.right{border-color:var(--good);background:#12291c}
+  .quiz .opt.wrong{border-color:var(--bad);background:#2b1420}
+  .quiz .why{color:var(--muted);font-size:14px;margin-top:10px;display:none}
+  .done-badge{display:none;color:var(--good);font-weight:800;font-size:13px}
+  section.card.complete .done-badge{display:inline}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 76px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .bar{height:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .bar>div{height:100%;background:var(--accent2);transition:width .4s}
+  .bar.hot>div{background:var(--bad)}
+  .stream{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#0a0f1e;
+    border:1px solid var(--line);border-radius:10px;padding:14px;min-height:64px;white-space:pre-wrap}
+  .cursor{display:inline-block;width:8px;height:16px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .pipe{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+  .stage{flex:1;min-width:86px;text-align:center;padding:10px 4px;border-radius:10px;
+    background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--muted);transition:all .3s}
+  .stage .ic{font-size:20px;display:block}
+  .stage.active{border-color:var(--accent);color:var(--text);background:#241b0d}
+  .stage.done{border-color:var(--good);color:var(--text)}
+  .stage-detail{min-height:96px}
+  .stage-detail h3{margin:0 0 6px;font-size:17px}
+  .stage-detail p{margin:0;color:var(--muted);font-size:15px}
+  .stage-detail .nums{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--accent2)}
+  .matwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin:16px 0}
+  .mat{display:grid;gap:3px}
+  .cell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;transition:all .25s}
+  .cell.hl-row{border-color:var(--accent);background:#241b0d}
+  .cell.hl-col{border-color:var(--accent2);background:#0d2422}
+  .cell.hl-out{border-color:var(--good);background:#12291c;font-weight:800}
+  .matlabel{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
+  .op{font-size:22px;font-weight:800;color:var(--muted)}
+  footer{text-align:center;color:var(--muted);padding:0 20px 48px;font-size:14px}
+  @media(max-width:560px){.bar-row{grid-template-columns:104px 1fr 64px}}
+  /* beginner mode + animation */
+  .mode-toggle{display:flex;justify-content:center;gap:10px;margin-top:20px}
+  .mode-toggle button{opacity:.55}
+  .mode-toggle button.on{opacity:1;outline:2px solid var(--accent2)}
+  .eli5{display:none;margin:0 0 16px;padding:14px 16px;border-radius:12px;
+    background:linear-gradient(135deg,#1d2a1a,#14261f);border:1px solid #2c4a34;font-size:16px}
+  .eli5 b{color:var(--good)}
+  body.beginner .eli5{display:block}
+  body.beginner .nums{display:none}
+  section.card{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+  section.card.seen{opacity:1;transform:none}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .node .val{animation:floaty 3s ease-in-out infinite}
+  @keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(255,180,84,.55)}100%{box-shadow:0 0 0 16px rgba(255,180,84,0)}}
+  .stage.active{animation:pulse-ring .9s ease-out infinite}
+  .stage.active .ic{animation:floaty .7s ease-in-out infinite}
+  @keyframes packet{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 14px);opacity:0}}
+  .packet-track{position:relative;height:18px;margin:2px 0 10px}
+  .packet{position:absolute;top:2px;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 12px var(--accent);display:none}
+  .packet.go{display:block;animation:packet 7s linear forwards}
+  @keyframes shimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+  .progress>div{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));
+    background-size:200% 100%;animation:shimmer 2.5s linear infinite}
+  button{transition:transform .15s,filter .15s}
+  button:hover{filter:brightness(1.12)}
+  .hero-anim{display:flex;justify-content:center;gap:8px;margin-top:22px;font-size:26px}
+  .hero-anim span{animation:floaty 2.4s ease-in-out infinite}
+  .hero-anim span:nth-child(2){animation-delay:.25s}.hero-anim span:nth-child(3){animation-delay:.5s}
+  .hero-anim span:nth-child(4){animation-delay:.75s}.hero-anim span:nth-child(5){animation-delay:1s}
+  .hero-anim span:nth-child(6){animation-delay:1.25s}.hero-anim span:nth-child(7){animation-delay:1.5s}
+</style>
+</head>
+<body class="beginner">
+<header>
+  <h1>Systems in <span class="hl">Motion</span></h1>
+  <p>Distributed systems, learned by touching them — replication, consensus, queues and caching, re-examined for the age of AI: streaming tokens, vector search, and agents that retry everything.</p>
+  <div class="hero-anim" aria-hidden="true"><span>📱</span><span>➡️</span><span>🌐</span><span>➡️</span><span>🔢</span><span>➡️</span><span>🎛️</span></div>
+  <div class="mode-toggle">
+    <button id="modeBeginner" class="on">🌱 Beginner</button>
+    <button id="modeTech" class="ghost">🛠️ Technical</button>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span>Your progress</span><span id="progressText">0 / 6 lessons</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+</div>
+
+<main>
+
+<!-- 1. Latency & throughput -->
+<section class="card" data-lesson="latency">
+  <span class="kicker">Lesson 1 · Fundamentals</span> <span class="done-badge">✓ complete</span>
+  <h2>Latency is a feeling. Throughput is a fact.</h2>
+  <p class="lede">One LLM request takes seconds. A thousand users ask at once. Drag the sliders: how many requests finish per second, and how long does each user wait? Watch what breaks first.</p>
+  <div class="sim">
+    <div class="controls">
+      <div class="ctl"><label>Concurrent users <b id="usersV">100</b></label>
+        <input type="range" id="users" min="1" max="2000" value="100"></div>
+      <div class="ctl"><label>Replicas (GPU servers) <b id="replicasV">4</b></label>
+        <input type="range" id="replicas" min="1" max="40" value="4"></div>
+      <div class="ctl"><label>Tokens per answer <b id="tokensV">500</b></label>
+        <input type="range" id="tokens" min="50" max="4000" step="50" value="500"></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="v" id="tput">–</div><div class="k">answers / sec (throughput)</div></div>
+      <div class="stat"><div class="v" id="wait">–</div><div class="k">wait per user (latency)</div></div>
+      <div class="stat"><div class="v" id="util">–</div><div class="k">fleet utilization</div></div>
+    </div>
+    <div class="verdict" id="latencyVerdict"></div>
+  </div>
+  <div class="quiz" data-answer="1">
+    <p>Check: you double the replicas. What happens to one user's wait when the fleet is idle?</p>
+    <div class="opts">
+      <button class="opt">It halves — more servers, faster answers</button>
+      <button class="opt">Almost nothing — one request still runs on one server</button>
+      <button class="opt">It doubles</button>
+    </div>
+    <p class="why">Replicas buy <b>throughput</b> (more parallel answers), not <b>latency</b>. One answer's speed is set by token generation on a single GPU. That's why AI products stream: perceived latency drops even though total time doesn't.</p>
+  </div>
+</section>
+
+<!-- 2. Replication & consistency -->
+<section class="card" data-lesson="replication">
+  <span class="kicker">Lesson 2 · Replication</span> <span class="done-badge">✓ complete</span>
+  <h2>Three copies of the truth</h2>
+  <p class="lede">Your chat history lives on three replicas. Write a message — it lands on the leader instantly, then spreads. Read too soon from a follower and you see the past. This is <b>eventual consistency</b>.</p>
+  <div class="sim">
+    <div class="nodes">
+      <div class="node fresh" id="nodeA"><div class="name">Leader · us-east</div><div class="val">v0</div><div class="sub">accepts writes</div></div>
+      <div class="node fresh" id="nodeB"><div class="name">Follower · us-west</div><div class="val">v0</div><div class="sub">~80 ms behind</div></div>
+      <div class="node fresh" id="nodeC"><div class="name">Follower · eu-west</div><div class="val">v0</div><div class="sub">~900 ms behind</div></div>
+    </div>
+    <div class="row">
+      <button id="writeBtn">✍️ Write new version</button>
+      <button class="ghost" id="readBtn">👀 Read from a random replica</button>
+      <span id="readOut" style="color:var(--muted)"></span>
+    </div>
+    <div class="verdict">In the AI era this is your <b>embedding index</b>: a document is uploaded, embedded, and indexed asynchronously. Ask about it 200 ms later and the assistant swears it doesn't exist. The fix isn't magic — it's read-your-writes routing, or telling the user "indexing…".</div>
+  </div>
+  <div class="quiz" data-answer="2">
+    <p>Check: a user uploads a doc and immediately asks about it. The assistant can't find it. Most likely cause?</p>
+    <div class="opts">
+      <button class="opt">The model hallucinated</button>
+      <button class="opt">The vector index is full</button>
+      <button class="opt">The embedding write hadn't replicated to the index yet</button>
+    </div>
+    <p class="why">Classic replication lag, wearing AI clothes. Ingestion is a write pipeline with lag; queries read from a replica of that pipeline's output.</p>
+  </div>
+</section>
+
+<!-- 3. CAP / partition -->
+<section class="card" data-lesson="cap">
+  <span class="kicker">Lesson 3 · CAP theorem</span> <span class="done-badge">✓ complete</span>
+  <h2>When the network splits, pick your poison</h2>
+  <p class="lede">A partition cuts your fleet in two. Each side must choose: keep answering with possibly-stale data (<b>availability</b>), or refuse until it can be sure (<b>consistency</b>). There is no third option — that's the theorem.</p>
+  <div class="sim">
+    <div class="nodes">
+      <div class="node fresh" id="capA"><div class="name">Side A</div><div class="val">balance $100</div><div class="sub" id="capASub">in sync</div></div>
+      <div class="node fresh" id="capB"><div class="name">Side B</div><div class="val">balance $100</div><div class="sub" id="capBSub">in sync</div></div>
+    </div>
+    <div class="row">
+      <button id="partitionBtn">⚡ Cut the network</button>
+      <button class="ghost" id="spendBtn" disabled>💸 Spend $80 on both sides</button>
+      <button class="ghost" id="healBtn" disabled>🩹 Heal partition</button>
+    </div>
+    <div class="verdict" id="capVerdict">Both sides agree: $100. Now cut the network and try to spend on both sides.</div>
+  </div>
+  <div class="quiz" data-answer="0">
+    <p>Check: a chat assistant keeps answering during a partition using a slightly stale profile. Which did it choose?</p>
+    <div class="opts">
+      <button class="opt">Availability over consistency</button>
+      <button class="opt">Consistency over availability</button>
+      <button class="opt">Neither — CAP doesn't apply to AI</button>
+    </div>
+    <p class="why">Most AI features choose availability: a slightly stale answer beats an error page. Payments choose the opposite. The skill is choosing per-feature, not per-company.</p>
+  </div>
+</section>
+
+<!-- 4. Consensus / quorum -->
+<section class="card" data-lesson="quorum">
+  <span class="kicker">Lesson 4 · Consensus</span> <span class="done-badge">✓ complete</span>
+  <h2>Quorums: majority rules</h2>
+  <p class="lede">Raft and Paxos agree by majority vote. With N replicas, you can lose ⌊(N−1)/2⌋ and keep going. Kill nodes and watch the cluster's fate — notice why nobody runs 4 or 6.</p>
+  <div class="sim">
+    <div class="controls">
+      <div class="ctl"><label>Replicas <b id="qN">5</b></label>
+        <input type="range" id="qNodes" min="1" max="9" step="1" value="5"></div>
+      <div class="ctl"><label>Nodes down <b id="qD">0</b></label>
+        <input type="range" id="qDown" min="0" max="9" step="1" value="0"></div>
+    </div>
+    <div class="nodes" id="qViz"></div>
+    <div class="verdict" id="qVerdict"></div>
+  </div>
+  <div class="quiz" data-answer="1">
+    <p>Check: why is 5 replicas usually better than 4?</p>
+    <div class="opts">
+      <button class="opt">5 is a luckier number</button>
+      <button class="opt">Both tolerate 1 failure for writes… no wait, 5 tolerates 2, 4 tolerates 1</button>
+      <button class="opt">4-node clusters can't elect a leader</button>
+    </div>
+    <p class="why">Majority of 4 is 3, so 4 tolerates 1 failure — same as 3 nodes, at higher cost. Odd numbers only. Agent frameworks rediscover this when they vote among model samples: self-consistency with 5 samples beats 4.</p>
+  </div>
+</section>
+
+<!-- 5. Queues & backpressure -->
+<section class="card" data-lesson="queues">
+  <span class="kicker">Lesson 5 · Queues</span> <span class="done-badge">✓ complete</span>
+  <h2>Backpressure: the art of saying "wait"</h2>
+  <p class="lede">Agents spawn sub-agents, which spawn tool calls. Without a queue, a burst melts your rate limits. With one, work waits its turn — but waiting has a price. Tune arrival vs. processing rate.</p>
+  <div class="sim">
+    <div class="controls">
+      <div class="ctl"><label>Jobs arriving / sec <b id="arrV">30</b></label>
+        <input type="range" id="arr" min="1" max="100" value="30"></div>
+      <div class="ctl"><label>Workers <b id="workV">10</b></label>
+        <input type="range" id="work" min="1" max="50" value="10"></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="v" id="qLen">–</div><div class="k">queue after 60s</div></div>
+      <div class="stat"><div class="v" id="qWait">–</div><div class="k">wait for last job</div></div>
+      <div class="stat"><div class="v" id="qState">–</div><div class="k">system state</div></div>
+    </div>
+    <div class="verdict" id="qVerdict2"></div>
+  </div>
+  <div class="quiz" data-answer="2">
+    <p>Check: arrivals permanently exceed processing capacity. The queue…</p>
+    <div class="opts">
+      <button class="opt">Stabilizes once it's long enough</button>
+      <button class="opt">Makes workers faster</button>
+      <button class="opt">Grows forever — you must shed load or add capacity</button>
+    </div>
+    <p class="why">A queue absorbs bursts, not deficits. Past that you need admission control: reject, degrade (smaller model), or scale. Every "the agent is thinking…" spinner is this tradeoff made visible.</p>
+  </div>
+</section>
+
+<!-- 6. Caching & streaming (AI) -->
+<section class="card" data-lesson="caching">
+  <span class="kicker">Lesson 6 · AI-era systems</span> <span class="done-badge">✓ complete</span>
+  <h2>Cache the prompt, stream the answer</h2>
+  <p class="lede">Two tricks define modern AI serving. <b>Prompt caching</b>: reuse the KV-cache for a shared system prompt instead of recomputing it. <b>Streaming</b>: show tokens as they arrive. Feel both.</p>
+  <div class="sim">
+    <div class="bar-row"><span>System prompt</span><div class="bar" id="barSys"><div style="width:80%"></div></div><span id="barSysV">8,000 tok</span></div>
+    <div class="bar-row"><span>Your question</span><div class="bar"><div style="width:4%"></div></div><span>400 tok</span></div>
+    <div class="bar-row"><span>Answer</span><div class="bar"><div style="width:10%"></div></div><span>1,000 tok</span></div>
+    <div class="row" style="margin-top:14px">
+      <button id="streamBtn">▶ Stream an answer</button>
+      <button class="ghost" id="cacheBtn">Toggle prompt cache: <span id="cacheState">off</span></button>
+    </div>
+    <div class="stream" id="streamOut" style="margin-top:14px">Press stream…</div>
+    <div class="verdict" id="cacheVerdict">Without caching, every request re-reads the 8,000-token system prompt before generating a single token. Time-to-first-token suffers most.</div>
+  </div>
+  <div class="quiz" data-answer="0">
+    <p>Check: prompt caching mainly improves…</p>
+    <div class="opts">
+      <button class="opt">Time-to-first-token and cost per request</button>
+      <button class="opt">Answer quality</button>
+      <button class="opt">The model's context window size</button>
+    </div>
+    <p class="why">It's the oldest trick in distributed systems — don't recompute what you can reuse — applied to transformer KV state. Cache invalidation included: change one word of the prefix and the cache misses.</p>
+  </div>
+</section>
+
+<!-- 7. Prompt -> GPU journey -->
+<section class="card" data-lesson="prompt-journey">
+  <span class="kicker">Lesson 7 · Inside the machine</span> <span class="done-badge">✓ complete</span>
+  <h2>From prompt to GPU: a token's journey</h2>
+  <p class="lede">You hit Enter. Before one word comes back, your text crosses a load balancer, becomes integers, becomes vectors, and survives ~80 layers of matrix multiplication. Walk it step by step.</p>
+  <div class="sim">
+    <div class="row">
+      <input id="promptInput" value="Why is the sky blue?" style="flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:11px 16px;color:var(--text);font-size:15px;font-family:inherit">
+      <button id="journeyBtn">▶ Send prompt</button>
+      <button class="ghost" id="stepBtn" disabled>Next step →</button>
+    </div>
+    <div class="packet-track"><div class="packet" id="packet"></div></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="verdict stage-detail" id="stageDetail">Press <b>Send prompt</b>, then step through each stage. The numbers are for a ~70B-parameter model — the shape is the same at every scale.</div>
+  </div>
+
+  <h3 style="margin:24px 0 6px">The atom of it all: matrix multiplication</h3>
+  <p class="lede">Every stage above is mostly this one operation, billions of times: rows × columns, multiply-and-add. Watch one output cell get computed — then imagine it at 8,192 × 8,192, in 16-bit floats, on tensor cores.</p>
+  <div class="sim">
+    <div class="matwrap">
+      <div><div class="mat" id="matA" style="grid-template-columns:repeat(3,34px)"></div><div class="matlabel">activations X<br>(your tokens)</div></div>
+      <div class="op">×</div>
+      <div><div class="mat" id="matB" style="grid-template-columns:repeat(3,34px)"></div><div class="matlabel">weights W<br>(the model)</div></div>
+      <div class="op">=</div>
+      <div><div class="mat" id="matC" style="grid-template-columns:repeat(3,34px)"></div><div class="matlabel">output Y = X·W</div></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button id="matBtn">▶ Multiply</button>
+      <span id="matEq" style="font-family:ui-monospace,Menlo,monospace;color:var(--accent2);font-size:14px"></span>
+    </div>
+    <div class="controls" style="margin-top:18px">
+      <div class="ctl"><label>Float precision <b id="precV">BF16 · 2 bytes</b></label>
+        <input type="range" id="prec" min="0" max="3" step="1" value="1"></div>
+    </div>
+    <div class="readout">
+      <div class="stat"><div class="v" id="precMem">–</div><div class="k">70B model in GPU memory</div></div>
+      <div class="stat"><div class="v" id="precSpeed">–</div><div class="k">relative matmul speed</div></div>
+      <div class="stat"><div class="v" id="precNote">–</div><div class="k">tradeoff</div></div>
+    </div>
+    <div class="verdict">Here's the distributed-systems punchline: generating one token means <b>reading every weight from GPU memory</b> — 140 GB at BF16 — to do arithmetic on a tiny vector. Decode is <b>memory-bandwidth-bound</b>, not compute-bound. That's why batching (many users sharing one weight-read) and quantization (fewer bytes per float) are the two great levers of LLM serving.</div>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p>Check: why does batching 32 users together barely slow each user down during generation?</p>
+    <div class="opts">
+      <button class="opt">GPUs have 32 separate cores reserved per user</button>
+      <button class="opt">The expensive part is reading weights from memory; one read serves the whole batch</button>
+      <button class="opt">Users' tokens are identical, so they're computed once</button>
+    </div>
+    <p class="why">Decode is bandwidth-bound: weights stream from HBM once per token-step regardless of batch size, so 32 sequences ride the same read. Prefill (reading your prompt) is the opposite — compute-bound — which is why prompt caching and chunked prefill exist.</p>
+  </div>
+</section>
+
+</main>
+<footer>Systems in Motion · Built on AWS Amplify · Progress is saved on this device.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US",{maximumFractionDigits:1});
+
+/* ---------- progress ---------- */
+const done = new Set(JSON.parse(localStorage.getItem("sim-done")||"[]"));
+function renderProgress(){
+  document.querySelectorAll("section.card").forEach(s=>{
+    if(done.has(s.dataset.lesson)) s.classList.add("complete");
+  });
+  const total = document.querySelectorAll("section.card").length;
+  $("progressText").textContent = done.size + " / " + total + " lessons";
+  $("progressBar").style.width = (done.size/total*100) + "%";
+}
+renderProgress();
+
+/* ---------- quizzes ---------- */
+document.querySelectorAll(".quiz").forEach(q=>{
+  const answer = +q.dataset.answer;
+  q.querySelectorAll(".opt").forEach((btn,i)=>{
+    btn.onclick = ()=>{
+      q.querySelectorAll(".opt").forEach(b=>b.classList.remove("right","wrong"));
+      btn.classList.add(i===answer ? "right" : "wrong");
+      if(i===answer){
+        q.querySelector(".why").style.display = "block";
+        const lesson = q.closest("section").dataset.lesson;
+        done.add(lesson);
+        localStorage.setItem("sim-done", JSON.stringify([...done]));
+        renderProgress();
+      }
+    };
+  });
+});
+
+/* ---------- 1. latency / throughput ---------- */
+function latency(){
+  const users=+$("users").value, reps=+$("replicas").value, toks=+$("tokens").value;
+  $("usersV").textContent=fmt(users); $("replicasV").textContent=reps; $("tokensV").textContent=fmt(toks);
+  const tokPerSecPerReplica = 60;                 // generation speed
+  const serviceTime = toks/tokPerSecPerReplica;   // seconds per answer on one replica
+  const capacity = reps/serviceTime;              // answers/sec the fleet can finish
+  const demand = users/30;                        // each user asks every ~30s
+  const util = Math.min(demand/capacity, 9.99);
+  // M/M/1-ish wait blowup as utilization -> 1
+  const wait = util>=1 ? serviceTime*(1+ (util-1)*20) : serviceTime/(1-util*0.85);
+  $("tput").textContent = fmt(Math.min(demand,capacity));
+  $("wait").textContent = wait>=60 ? fmt(wait/60)+" min" : fmt(wait)+" s";
+  $("util").textContent = Math.round(util*100)+"%";
+  $("latencyVerdict").innerHTML =
+    util>=1 ? "<b>Overloaded.</b> Demand exceeds capacity — the queue grows and waits explode. Add replicas, shorten answers, or shed load with a smaller model."
+    : util>0.8 ? "<b>Hot.</b> Near saturation, small bursts cause big latency spikes. This is why fleets run at 50–70%."
+    : "<b>Healthy.</b> Wait ≈ generation time. Notice: adding replicas now does nothing for one user's wait — it only adds headroom.";
+}
+["users","replicas","tokens"].forEach(id=>$(id).oninput=latency); latency();
+
+/* ---------- 2. replication ---------- */
+let version=0; const replicaV={A:0,B:0,C:0};
+function paintNodes(){
+  [["nodeA","A"],["nodeB","B"],["nodeC","C"]].forEach(([id,k])=>{
+    const el=$(id); el.querySelector(".val").textContent="v"+replicaV[k];
+    el.classList.toggle("fresh", replicaV[k]===version);
+    el.classList.toggle("stale", replicaV[k]!==version);
+  });
+}
+$("writeBtn").onclick=()=>{
+  version++; replicaV.A=version; paintNodes();
+  $("readOut").textContent="written v"+version+" to leader, replicating…";
+  setTimeout(()=>{replicaV.B=version;paintNodes();},800);
+  setTimeout(()=>{replicaV.C=version;paintNodes();
+    $("readOut").textContent="all replicas at v"+version;},2600);
+};
+$("readBtn").onclick=()=>{
+  const keys=["A","B","C"], k=keys[Math.floor(Math.random()*3)];
+  const stale = replicaV[k]!==version;
+  $("readOut").textContent = "read v"+replicaV[k]+" from "+k+(stale?" — stale! The write exists, just not here yet.":" — fresh.");
+};
+paintNodes();
+
+/* ---------- 3. CAP ---------- */
+let partitioned=false, balA=100, balB=100;
+function paintCap(){
+  $("capA").querySelector(".val").textContent="balance $"+balA;
+  $("capB").querySelector(".val").textContent="balance $"+balB;
+}
+$("partitionBtn").onclick=()=>{
+  partitioned=true;
+  $("partitionBtn").disabled=true; $("spendBtn").disabled=false; $("healBtn").disabled=false;
+  $("capASub").textContent="can't reach B"; $("capBSub").textContent="can't reach A";
+  $("capVerdict").innerHTML="<b>Partitioned.</b> Each side only knows its own balance: $100. Now spend $80 on both sides — availability says yes to both.";
+};
+$("spendBtn").onclick=()=>{
+  balA-=80; balB-=80; paintCap(); $("spendBtn").disabled=true;
+  $("capVerdict").innerHTML="<b>Both spends succeeded.</b> Each side saw $100 and approved $80. Total spent: $160 against $100. Availability won; consistency lost. Heal the partition to face the reconciliation bill.";
+};
+$("healBtn").onclick=()=>{
+  partitioned=false; balA=balB=-60; paintCap();
+  $("capASub").textContent="in sync"; $("capBSub").textContent="in sync";
+  $("healBtn").disabled=true; $("partitionBtn").disabled=false;
+  $("capVerdict").innerHTML="<b>Healed — and overdrawn by $60.</b> Someone must reconcile: claw back a purchase, eat the loss, or have refused one spend (consistency) in the first place. <button class='ghost' onclick='location.reload()' style='margin-left:8px'>Reset demo</button>";
+};
+paintCap();
+
+/* ---------- 4. quorum ---------- */
+function quorum(){
+  let n=+$("qNodes").value, d=Math.min(+$("qDown").value,n);
+  $("qN").textContent=n; $("qD").textContent=d;
+  const alive=n-d, majority=Math.floor(n/2)+1, ok=alive>=majority;
+  $("qViz").innerHTML=Array.from({length:n},(_,i)=>
+    `<div class="node ${i<d?"down":ok?"fresh":"stale"}"><div class="name">Node ${i+1}</div><div class="val">${i<d?"✕":"●"}</div><div class="sub">${i<d?"down":"alive"}</div></div>`).join("");
+  $("qVerdict").innerHTML = ok
+    ? `<b>Cluster alive.</b> ${alive} of ${n} up, majority is ${majority}. Tolerates ${n-majority} failure(s) total.`
+    : `<b>No quorum.</b> ${alive} of ${n} up, need ${majority}. The cluster refuses writes rather than risk two leaders — consistency over availability.`;
+}
+["qNodes","qDown"].forEach(id=>$(id).oninput=quorum); quorum();
+
+/* ---------- 5. queues ---------- */
+function queues(){
+  const arr=+$("arr").value, workers=+$("work").value;
+  $("arrV").textContent=arr; $("workV").textContent=workers;
+  const perWorker=2; // jobs/sec each
+  const capacity=workers*perWorker;
+  const backlog=Math.max(0,(arr-capacity)*60);
+  const wait=capacity>0? backlog/capacity : Infinity;
+  $("qLen").textContent=fmt(backlog)+" jobs";
+  $("qWait").textContent= backlog===0 ? "~0 s" : fmt(wait)+" s";
+  $("qState").textContent= arr>capacity ? "drowning" : arr>capacity*0.85 ? "hot" : "stable";
+  $("qVerdict2").innerHTML =
+    arr>capacity ? `<b>Drowning.</b> ${arr}/s arrive, ${capacity}/s processed. After a minute, ${fmt(backlog)} jobs wait — and it never catches up. Shed load or scale workers.`
+    : arr>capacity*0.85 ? "<b>Hot.</b> Keeping up on average, but bursts queue up and tail latency spikes."
+    : "<b>Stable.</b> Capacity exceeds arrivals; the queue only absorbs momentary bursts. This is backpressure working as intended.";
+}
+["arr","work"].forEach(id=>$(id).oninput=queues); queues();
+
+/* ---------- 6. caching + streaming ---------- */
+let cacheOn=false, streaming=false;
+$("cacheBtn").onclick=()=>{
+  cacheOn=!cacheOn;
+  $("cacheState").textContent=cacheOn?"on":"off";
+  $("barSys").querySelector("div").style.width=cacheOn?"6%":"80%";
+  $("barSysV").textContent=cacheOn?"cached ✓":"8,000 tok";
+  $("cacheVerdict").innerHTML=cacheOn
+    ? "<b>Cache on.</b> The 8,000-token prefix is reused from KV-cache: time-to-first-token drops from ~2.4s to ~0.3s and you pay a fraction for those tokens. Change one word in the prefix and it all misses."
+    : "Without caching, every request re-reads the 8,000-token system prompt before generating a single token. Time-to-first-token suffers most.";
+};
+$("streamBtn").onclick=()=>{
+  if(streaming) return; streaming=true;
+  const out=$("streamOut");
+  const text="Streaming doesn't make the model faster — the full answer takes the same total time. But the first token arrives in a fraction of a second, so the wait feels instant. Perceived latency is a product feature, and in distributed systems, perception is half the battle.";
+  out.innerHTML=(cacheOn?"⚡ first token in 0.3s (cached prefix)\n":"🐌 first token in 2.4s (re-reading 8,000-token prompt)\n");
+  const delay=cacheOn?300:2400;
+  setTimeout(()=>{
+    let i=0;
+    const words=text.split(" ");
+    const tick=setInterval(()=>{
+      out.innerHTML=out.innerHTML.replace(/<span class="cursor"><\/span>/,"")
+        + (i? " ":"") + words[i] + '<span class="cursor"></span>';
+      if(++i>=words.length){clearInterval(tick);
+        out.innerHTML=out.innerHTML.replace(/<span class="cursor"><\/span>/,"");
+        streaming=false;}
+    },90);
+  },delay);
+};
+/* ---------- 7. prompt journey ---------- */
+const stages=[
+ {ic:"🌐",name:"Edge / LB",title:"1 · Load balancer & queue",
+  body:"Your HTTPS request lands on an edge endpoint, gets authenticated, rate-limited, and routed to a region with capacity. If every GPU is busy, it waits in a queue — Lesson 5, in production. Routing may also be cache-aware: send you to the replica that already holds your prompt prefix.",
+  nums:"~10–50 ms · first distributed decision: which datacenter, which replica"},
+ {ic:"🔢",name:"Tokenize",title:"2 · Tokenization: text → integers",
+  body:"A tokenizer (BPE) chops your text into sub-word pieces and maps each to an integer ID from a fixed vocabulary. The model never sees letters — only these IDs. 'Tokenization' is also why models are bad at counting letters in a word.",
+  nums:"vocab ≈ 128k–256k IDs · ~4 chars/token in English"},
+ {ic:"🧭",name:"Embed",title:"3 · Embedding lookup: IDs → vectors",
+  body:"Each token ID looks up a row in the embedding matrix: a vector of ~8,192 floats that encodes the token's meaning-in-context potential. Position information is folded in (RoPE rotates pairs of dimensions by an angle that depends on position).",
+  nums:"embedding table: 128k × 8,192 floats ≈ 2 GB at BF16"},
+ {ic:"🧱",name:"Prefill",title:"4 · Prefill: all prompt tokens at once",
+  body:"Your whole prompt runs through ~80 transformer layers in parallel. Each layer: attention (tokens look at each other via Q·Kᵀ matrix multiplies, softmax, then mix values) and a feed-forward network (two big matmuls with a nonlinearity between). This phase is compute-bound — tensor cores at full tilt.",
+  nums:"per layer ≈ 2 matmuls of [tokens × 8192]·[8192 × 8192+] · FLOPs ≈ 2 × params × prompt tokens"},
+ {ic:"🗄️",name:"KV cache",title:"5 · KV cache: remember, don't recompute",
+  body:"Attention needs every previous token's Key and Value vectors. Recomputing them per new token would be quadratic pain, so they're cached in GPU memory — the KV cache. It's the memory hog that limits how many users share one GPU, and the thing prompt caching (Lesson 6) reuses across requests.",
+  nums:"KV per token ≈ 80 layers × 2 × 8,192 × 2 bytes ≈ 2.6 MB/token (before GQA savings)"},
+ {ic:"🔁",name:"Decode",title:"6 · Decode: one token at a time",
+  body:"Now the loop: run the single newest token through all 80 layers, attending over the KV cache, producing logits over the whole vocabulary. Sample one token (temperature, top-p), append it, repeat. Each step streams all 140 GB of weights from HBM — bandwidth-bound, which is why batching is nearly free.",
+  nums:"~30–80 tokens/sec/user · weights read per token ≈ full model size"},
+ {ic:"📡",name:"Stream",title:"7 · Detokenize & stream back",
+  body:"Token IDs become text fragments, streamed over the connection as they're sampled (server-sent events). You read word one while word fifty is still being computed. If the replica dies mid-stream, the request retries elsewhere — and unless generation is checkpointed, it starts over. Idempotency, again.",
+  nums:"time-to-first-token = queue + prefill · total = TTFT + tokens ÷ decode rate"},
+];
+let stageIdx=-1;
+$("pipe").innerHTML=stages.map((s,i)=>`<div class="stage" id="stage${i}"><span class="ic">${s.ic}</span>${s.name}</div>`).join("");
+function showStage(i){
+  stageIdx=i;
+  stages.forEach((s,j)=>{
+    const el=$("stage"+j);
+    el.classList.toggle("active",j===i);
+    el.classList.toggle("done",j<i);
+  });
+  const s=stages[i];
+  let extra="";
+  if(i===1){
+    const toks=$("promptInput").value.trim().split(/\s+/).filter(Boolean);
+    extra=`<div class="nums">your prompt ≈ [${toks.map((t,k)=>1000+((t.charCodeAt(0)*37+k*131)%9000)).join(", ")}] (${toks.length} tokens, illustrative IDs)</div>`;
+  }
+  $("stageDetail").innerHTML=`<h3>${s.title}</h3><p>${s.body}</p><div class="nums">${s.nums}</div>${extra}`;
+  $("stepBtn").disabled = i>=stages.length-1;
+  $("stepBtn").textContent = i>=stages.length-1 ? "✓ Journey complete" : "Next step →";
+}
+let journeyTimer=null;
+$("journeyBtn").onclick=()=>{
+  clearInterval(journeyTimer);
+  const p=$("packet"); p.classList.remove("go"); void p.offsetWidth; p.classList.add("go");
+  showStage(0);
+  journeyTimer=setInterval(()=>{
+    if(stageIdx>=stages.length-1){clearInterval(journeyTimer);return;}
+    showStage(stageIdx+1);
+  },1600);
+};
+$("stepBtn").onclick=()=>{ if(stageIdx<stages.length-1) showStage(stageIdx+1); };
+
+/* matrix multiply demo */
+const A=[[0.5,-1.2,2.0],[1.5,0.3,-0.7],[-0.4,2.2,1.1]];
+const B=[[1.0,0.2,-0.5],[-0.3,1.4,0.8],[0.6,-1.1,0.4]];
+function buildMat(id,M,blank){
+  $(id).innerHTML=M.flatMap((row,r)=>row.map((v,c)=>
+    `<div class="cell" id="${id}-${r}-${c}">${blank?"·":v.toFixed(1)}</div>`)).join("");
+}
+buildMat("matA",A); buildMat("matB",B); buildMat("matC",A,true);
+let matRunning=false;
+$("matBtn").onclick=async()=>{
+  if(matRunning) return; matRunning=true;
+  buildMat("matC",A,true);
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    document.querySelectorAll(".cell").forEach(e=>e.classList.remove("hl-row","hl-col","hl-out"));
+    for(let k=0;k<3;k++){
+      $("matA-"+r+"-"+k).classList.add("hl-row");
+      $("matB-"+k+"-"+c).classList.add("hl-col");
+    }
+    const terms=A[r].map((a,k)=>`(${a.toFixed(1)}×${B[k][c].toFixed(1)})`);
+    const sum=A[r].reduce((s,a,k)=>s+a*B[k][c],0);
+    $("matEq").textContent=`Y[${r}][${c}] = ${terms.join(" + ")} = ${sum.toFixed(2)}`;
+    await sleep(650);
+    const out=$("matC-"+r+"-"+c);
+    out.textContent=sum.toFixed(1); out.classList.add("hl-out");
+    await sleep(250);
+  }
+  $("matEq").textContent="9 outputs · 27 multiply-adds · a real layer: ~10¹¹ of these, per token";
+  matRunning=false;
+};
+
+/* precision explorer */
+const precs=[
+ {name:"FP32 · 4 bytes",mem:"280 GB",speed:"0.5×",note:"training master weights"},
+ {name:"BF16 · 2 bytes",mem:"140 GB",speed:"1×",note:"serving default"},
+ {name:"FP8 · 1 byte",mem:"70 GB",speed:"~2×",note:"small quality cost"},
+ {name:"INT4 · 0.5 byte",mem:"35 GB",speed:"~3–4×",note:"visible quality cost"},
+];
+function prec(){
+  const p=precs[+$("prec").value];
+  $("precV").textContent=p.name; $("precMem").textContent=p.mem;
+  $("precSpeed").textContent=p.speed; $("precNote").textContent=p.note;
+}
+$("prec").oninput=prec; prec();
+
+/* ---------- beginner mode: analogies + reveal ---------- */
+const eli5={
+ latency:"<b>Think of a coffee shop.</b> One barista makes your drink in 2 minutes — that's <b>latency</b> (your wait). Ten baristas make 5 drinks a minute — that's <b>throughput</b>. Hiring more baristas doesn't make <i>your</i> drink faster; it serves more people at once. AI servers are baristas; answers are drinks.",
+ replication:"<b>Think of group chat screenshots.</b> You send a message; it appears on your phone instantly, your friend's a second later, your cousin abroad even later. For a moment, everyone sees a different version of the truth — and that's normal. Computers copy data the same way.",
+ cap:"<b>Think of two ATMs that can't talk to each other.</b> Your account has $100. Both ATMs say yes to an $80 withdrawal because neither knows about the other. When they reconnect… you're $60 overdrawn. Every distributed system must choose: always say yes, or sometimes say 'come back later'.",
+ quorum:"<b>Think of a friend group deciding dinner.</b> With 5 friends, any 3 agreeing settles it — 2 can be unreachable and dinner still happens. With 4 friends you still need 3, so one extra friend bought you nothing. Odd numbers win.",
+ queues:"<b>Think of a bakery line.</b> If customers arrive faster than bakers can bake, the line grows forever — no line length fixes that. A queue only smooths out rushes. Eventually you must hire bakers, or turn people away kindly.",
+ caching:"<b>Think of a chef who re-reads the whole cookbook for every order</b> — versus one who keeps it open on the counter. Prompt caching keeps the cookbook open. Streaming is serving each dish as it's ready instead of waiting for the full banquet.",
+ "prompt-journey":"<b>Think of mailing a letter to a giant calculator.</b> Your words become numbers, numbers become arrows (vectors), and the calculator multiplies arrows by a huge table of learned numbers — billions of times — to guess the next word. Then it does it all again for the word after that.",
+};
+document.querySelectorAll("section.card").forEach(s=>{
+  const text=eli5[s.dataset.lesson];
+  if(!text) return;
+  const div=document.createElement("div");
+  div.className="eli5"; div.innerHTML="🌱 "+text;
+  s.querySelector(".lede").after(div);
+});
+function setMode(beginner){
+  document.body.classList.toggle("beginner",beginner);
+  $("modeBeginner").classList.toggle("on",beginner);
+  $("modeTech").classList.toggle("on",!beginner);
+  localStorage.setItem("sim-mode",beginner?"beginner":"tech");
+}
+$("modeBeginner").onclick=()=>setMode(true);
+$("modeTech").onclick=()=>setMode(false);
+setMode(localStorage.getItem("sim-mode")!=="tech");
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add("seen");io.unobserve(e.target);}
+}),{threshold:.08});
+document.querySelectorAll("section.card").forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
