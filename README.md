@@ -59,3 +59,25 @@ behind 47 "📖 More" collapsibles (auto-open in Head Elf mode).
 19 new animated SVG diagrams lead lessons (flows, cycles, fan-outs,
 KV growth, batching seats, HNSW hops, quorum, partition, queue...),
 all inline, reduced-motion safe.
+
+## Game layer (2026-12-19)
+Engaging-game pass, Feynman-simple, less text:
+- **XP + levels** (New Elf → Toy Maker → … → Head Elf): +10 per challenge,
+  +5 per predict/interactive, +50 per chapter boss; animated XP bar,
+  +XP floaters, level-up toast + confetti (reduced-motion safe).
+  Existing progress migrates (10 XP per previously completed check).
+- **North Pole Path map** (🗺️): 9 chapter stops, locked until the
+  previous chapter boss falls — soft lock, skip-ahead always allowed.
+- **Challenges, not quizzes**: ⚔️ reframed checks, 🔥 streak counter
+  (wrong answer resets + shake; right answer pops), 16 🔮 predict-first
+  prompts before interactives.
+- **Boss levels**: each chapter's Feynman box is 👑 Teach the Reindeer;
+  ≥60% concept coverage beats the boss, wins the chapter badge (+5 toys),
+  unlocks the next stop. Badge shelf (🏅): 7 boss badges + 10 achievement
+  badges (first win, streaks, explorer, fortune teller…).
+- **Counters**: toys built, daily streak (📅), all in localStorage
+  (`sim-game`, alongside legacy `sim-done`/`sim-page`/`sim-mode`).
+- **Less text**: visible words/page (New Elf, excl. collapsed depth and
+  answer options) 61.7 → 56.2 avg incl. glossary; 48.9 avg excl.
+  glossary reference page. One simple sentence + analogy + diagram +
+  interaction per concept; depth stays behind 📖 More / Head Elf.
