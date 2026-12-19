@@ -1869,7 +1869,9 @@ document.querySelectorAll(".feynman-card").forEach(card=>{
   const tocPage = document.createElement("div");
   tocPage.className="page toc"; tocPage.id="tocPage";
   book.appendChild(tocPage);
-  pages.push({el:tocPage, chapterId:"ch-start", kind:"toc", head:"Contents"});
+  /* toc must NOT claim ch-start: firstPageOf[ch-start] would point at Contents,
+     making every Prologue link (contents/tab/map/hash) land back on Contents */
+  pages.push({el:tocPage, chapterId:"toc", kind:"toc", head:"Contents"});
 
   document.querySelectorAll("main .chapter").forEach(ch=>{
     const intro = ch.querySelector(".chapter-intro");
@@ -1979,7 +1981,7 @@ document.querySelectorAll(".feynman-card").forEach(card=>{
     window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
   }
   function openBook(){
-    const target = savedPage>1 && savedPage<=pages.length ? savedPage-1 : 0;
+    const target = savedPage>1 && savedPage<=pages.length ? savedPage-1 : firstPageOf["ch-start"];
     if(reduced){ goTo(target,1); return; }
     cover.classList.add("opening");
     setTimeout(()=>{ cover.classList.remove("opening"); goTo(target,1); },820);
